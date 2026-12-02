@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
+    /* v35: тема до отрисовки — «как на телефоне», если человек не выбрал сам */
+    (function () {
+        try {
+            var t = localStorage.getItem("tv_theme");
+            var dark = t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+    })();
+    </script>
+    <script>
     /* v33: если человек уже входил на этом устройстве — вместо главной сразу «Открываем кабинет…» */
     (function () {
         try {
@@ -3592,6 +3602,516 @@ body.modal-open{overflow:hidden}
 .tv-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:400;background:var(--text);color:#fff;border-radius:999px;padding:12px 20px;font-weight:700;font-size:15px;max-width:calc(100vw - 32px);text-align:center;transition:.25s}
 .tv-toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
+<style id="v35">
+/* =========================================================
+   v35: ТЁМНАЯ ТЕМА + МЯГКИЕ АНИМАЦИИ
+   Тема ставится скриптом в <head>: data-theme="dark" | "light"
+   ========================================================= */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --purple: #8b5cf0;
+    --purple-dark: #7444e0;
+    --purple-soft: #b996ff;
+    --lilac: #261f3d;
+    --lilac-2: #221c36;
+    --tag-text: #d3c1ff;
+    --text: #f1eefb;
+    --muted: #a9a3c4;
+    --border: #2e2746;
+    --bg: #110e1c;
+    --error: #ff6b85;
+    --blue: #3f5274;
+    --blue-mid: #2a3550;
+    --blue-soft: #1b2233;
+    --blue-ink: #a9c1e6;
+    --success: #3ccf8e;
+    --lm-dark: #c9b5ff;
+    --lm-light: #7f63c9;
+}
+/* сгенерировано из светлых цветов */
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] .blob-1{background:radial-gradient(circle, #281a45 0%, rgba(40,26,69,0.55) 40%, rgba(40,26,69,0.0) 70%)}
+html[data-theme="dark"] .blob-2{background:radial-gradient(circle, #192b43 0%, rgba(27,23,41,0.55) 40%, rgba(27,23,41,0.0) 70%)}
+html[data-theme="dark"] .blob-3{background:radial-gradient(circle, #1c2e4a 0%, rgba(28,46,74,0.55) 40%, rgba(28,46,74,0.0) 70%)}
+html[data-theme="dark"] .logo{color:var(--purple)}
+html[data-theme="dark"] .clock{color:var(--muted)}
+html[data-theme="dark"] .clock b{color:var(--text)}
+html[data-theme="dark"] .subtitle{color:var(--muted)}
+html[data-theme="dark"] .question-number,html[data-theme="dark"] .eyebrow{color:var(--purple)}
+html[data-theme="dark"] .eyebrow span{color:var(--muted)}
+html[data-theme="dark"] .accent{color:var(--purple)}
+html[data-theme="dark"] button{border:none}
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .next,html[data-theme="dark"] .primary-action{background:var(--purple);color:var(--white)}
+html[data-theme="dark"] .btn-primary:hover,html[data-theme="dark"] .next:hover,html[data-theme="dark"] .primary-action:hover{background:var(--purple-dark)}
+html[data-theme="dark"] .btn-secondary,html[data-theme="dark"] .back,html[data-theme="dark"] .secondary-action{background:#1b1729;color:var(--muted);border:1px solid var(--border)}
+html[data-theme="dark"] .btn-secondary:hover,html[data-theme="dark"] .back:hover,html[data-theme="dark"] .secondary-action:hover{background:#221e2f}
+html[data-theme="dark"] .link-btn{background:none;border:none;color:var(--muted)}
+html[data-theme="dark"] .link-btn:hover{color:var(--purple)}
+html[data-theme="dark"] .back-link{background:none;border:none;color:var(--muted)}
+html[data-theme="dark"] .back-link:hover{color:var(--purple)}
+html[data-theme="dark"] button:focus-visible,html[data-theme="dark"] input:focus-visible,html[data-theme="dark"] a:focus-visible,html[data-theme="dark"] .option:focus-visible{outline:3px solid #402c67}
+html[data-theme="dark"] .hero-title .line:last-child{color:var(--purple)}
+html[data-theme="dark"] .hero-sub{color:var(--muted)}
+html[data-theme="dark"] .route-path{fill:none;stroke:var(--purple-soft)}
+html[data-theme="dark"] .route-dots{fill:none;stroke:var(--blue)}
+html[data-theme="dark"] .route-start{fill:var(--blue)}
+html[data-theme="dark"] .meet-point{fill:var(--purple)}
+html[data-theme="dark"] .meet-ring{fill:none;stroke:var(--purple)}
+html[data-theme="dark"] .curl path{fill:none;stroke:#d7c6fb}
+html[data-theme="dark"] .curl-right path{stroke:#c6d5e8}
+html[data-theme="dark"] .glass{background:rgba(27,23,41,0.9)}
+html[data-theme="dark"] .help-line{color:var(--muted)}
+html[data-theme="dark"] .help-line a{color:var(--purple);border-bottom:1px solid var(--blue)}
+html[data-theme="dark"] .help-line a:hover{border-color:var(--purple)}
+html[data-theme="dark"] .about-lead{color:var(--muted)}
+html[data-theme="dark"] .pill{border:1px solid var(--blue-mid);background:rgba(27,23,41,0.6);color:var(--purple)}
+html[data-theme="dark"] .about-text p{color:var(--text)}
+html[data-theme="dark"] .about-text p.muted{color:var(--muted)}
+html[data-theme="dark"] .glow-card{border:1px solid var(--border);background:radial-gradient(circle at 50% 50%, rgba(140, 90, 240, 0.30) 0%, rgba(140, 90, 240, 0.10) 35%, rgba(27,23,41,0.0) 65%),
+                rgba(27,23,41,0.75)}
+html[data-theme="dark"] .glow-ring{fill:none;stroke:var(--purple);filter:drop-shadow(0 0 10px rgba(106, 53, 210, 0.55)) drop-shadow(0 0 26px rgba(106, 53, 210, 0.35))}
+html[data-theme="dark"] .step-card{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .step-card:hover{border-color:var(--blue)}
+html[data-theme="dark"] .step-card .num{color:var(--purple)}
+html[data-theme="dark"] .step-card p{color:var(--muted)}
+html[data-theme="dark"] .option{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .option:hover{border-color:#452f6e}
+html[data-theme="dark"] .option.selected{background:var(--lilac);border-color:var(--purple)}
+html[data-theme="dark"] .option-description{color:var(--muted)}
+html[data-theme="dark"] .option.big .icon{background:var(--lilac)}
+html[data-theme="dark"] .option.big .arrow{color:var(--purple)}
+html[data-theme="dark"] .card{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .field .hint{color:var(--muted)}
+html[data-theme="dark"] input{color:var(--text);background:var(--bg);border:1px solid var(--border)}
+html[data-theme="dark"] input:hover{border-color:#452f6e}
+html[data-theme="dark"] input:focus{outline:none;border-color:var(--purple);background:#1b1729;box-shadow:0 0 0 4px rgba(106, 53, 210, 0.12)}
+html[data-theme="dark"] input.invalid{border-color:var(--error)}
+html[data-theme="dark"] .toggle-pass{background:none;color:var(--purple)}
+html[data-theme="dark"] .toggle-pass:hover{background:var(--lilac)}
+html[data-theme="dark"] .form-msg.error{background:#38151c;color:var(--error)}
+html[data-theme="dark"] .form-msg.ok{background:#183c2a;color:var(--success)}
+html[data-theme="dark"] .consent-row{color:var(--muted)}
+html[data-theme="dark"] .consent-box{background:rgba(106, 53, 210, 0.05);border:1px solid rgba(106, 53, 210, 0.14)}
+html[data-theme="dark"] .consent-lead{color:var(--text)}
+html[data-theme="dark"] .consent-row input.dot{border:2px solid #412f6e;background:#1b1729}
+html[data-theme="dark"] .consent-row input.dot::after{background:#1b1729}
+html[data-theme="dark"] .consent-row input.dot:checked{border-color:var(--purple);background:var(--purple)}
+html[data-theme="dark"] .consent-row input.dot:focus-visible{outline:3px solid rgba(106, 53, 210, 0.35)}
+html[data-theme="dark"] .consent-note{color:var(--muted)}
+html[data-theme="dark"] .link-inline{background:none;color:var(--purple)}
+html[data-theme="dark"] .legal-doc p,html[data-theme="dark"] .legal-doc li{color:#d1d5df}
+html[data-theme="dark"] .legal-meta{color:var(--muted)}
+html[data-theme="dark"] .spinner{border:2px solid rgba(56,56,56,0.5);border-top-color:#383838}
+html[data-theme="dark"] .step{color:var(--muted)}
+html[data-theme="dark"] .progress{background:#222230}
+html[data-theme="dark"] .progress-bar{background:linear-gradient(90deg, var(--purple), #322869 70%, var(--blue))}
+html[data-theme="dark"] .result-icon{background:#211639;color:var(--purple)}
+html[data-theme="dark"] .profile-card{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .profile-title{color:var(--purple)}
+html[data-theme="dark"] .tag{background:var(--lilac-2);color:var(--tag-text)}
+html[data-theme="dark"] .hello{color:var(--muted)}
+html[data-theme="dark"] .hello b{color:var(--purple)}
+html[data-theme="dark"] .wander path{fill:none;stroke:#cdb8f6}
+html[data-theme="dark"] .wander circle{fill:var(--purple)}
+html[data-theme="dark"] .section-label{color:var(--muted)}
+html[data-theme="dark"] .demo-badge{color:var(--tag-text);background:rgba(27,23,41,0.92);border:1px solid #39285d}
+html[data-theme="dark"] .menu-btn{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .menu-btn span{background:var(--text)}
+html[data-theme="dark"] .menu-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
+html[data-theme="dark"] .drawer-overlay{background:rgba(30, 27, 47, 0.22)}
+html[data-theme="dark"] .drawer{background:#1b1729;box-shadow:-20px 0 60px rgba(0,0,0,0.24)}
+html[data-theme="dark"] .drawer-head{border-bottom:1px solid var(--border)}
+html[data-theme="dark"] .avatar{background:linear-gradient(135deg, var(--purple), var(--blue));color:var(--white)}
+html[data-theme="dark"] .drawer-mail{color:var(--muted)}
+html[data-theme="dark"] .drawer-close{background:none;color:var(--muted)}
+html[data-theme="dark"] .drawer-close:hover{background:var(--blue-soft)}
+html[data-theme="dark"] .drawer-item{background:none;color:var(--text)}
+html[data-theme="dark"] .drawer-item .ic{background:var(--lilac)}
+html[data-theme="dark"] .drawer-item .ic.blue{background:var(--blue-soft)}
+html[data-theme="dark"] .drawer-item:hover,html[data-theme="dark"] .drawer-item.active{background:var(--blue-soft)}
+html[data-theme="dark"] .drawer-item.active .ic{background:#1b1729}
+html[data-theme="dark"] .drawer-item.logout{color:var(--error)}
+html[data-theme="dark"] .drawer-item.logout .ic{background:#38151c}
+html[data-theme="dark"] .drawer-sep{background:var(--border)}
+html[data-theme="dark"] .drawer-foot{color:var(--muted)}
+html[data-theme="dark"] .action-card{border:1px solid var(--border);background:#1b1729;color:var(--text)}
+html[data-theme="dark"] .action-card:hover{box-shadow:0 18px 40px rgba(0,0,0,0.26)}
+html[data-theme="dark"] .action-card.main{border:none;background:linear-gradient(145deg, #7a45e0 0%, #5a2cc2 100%);color:var(--white)}
+html[data-theme="dark"] .action-card.quick{border-color:var(--blue-mid);background:linear-gradient(145deg, #152636 0%, #1a2c44 100%)}
+html[data-theme="dark"] .action-card .ic{background:rgba(27,23,41,0.18)}
+html[data-theme="dark"] .action-card.quick .ic{background:var(--blue)}
+html[data-theme="dark"] .action-card.quick .go{color:var(--purple)}
+html[data-theme="dark"] .action-card.main{box-shadow:0 14px 34px rgba(106, 53, 210, 0.22)}
+html[data-theme="dark"] .action-card.quick .ic{background:#1b1729;color:var(--purple);box-shadow:0 6px 16px rgba(0,0,0,0.2)}
+html[data-theme="dark"] .soft-link{border:1px solid var(--border);background:#1b1729;color:var(--text)}
+html[data-theme="dark"] .soft-link:hover{border-color:var(--blue);background:var(--blue-soft)}
+html[data-theme="dark"] .count-badge{background:var(--blue-soft);color:var(--blue-ink)}
+html[data-theme="dark"] .block-hint{color:var(--muted)}
+html[data-theme="dark"] .chip{border:1px solid var(--border);background:#1b1729;color:var(--text)}
+html[data-theme="dark"] .chip:hover{border-color:#452f6e}
+html[data-theme="dark"] .chip.selected{border-color:var(--purple);background:var(--lilac);color:var(--purple-dark)}
+html[data-theme="dark"] .sub-block{border:1px dashed var(--blue);background:var(--blue-soft)}
+html[data-theme="dark"] .counter{border:1px solid var(--border);background:#1b1729}
+html[data-theme="dark"] .counter button{background:var(--blue-soft);color:var(--blue-ink)}
+html[data-theme="dark"] .counter button:hover{background:var(--blue);color:var(--white)}
+html[data-theme="dark"] .friend-status{color:var(--blue-ink)}
+html[data-theme="dark"] .survey-note{background:var(--blue-soft);color:var(--blue-ink)}
+html[data-theme="dark"] .map-placeholder{border:1px solid var(--blue-mid);background:var(--blue-soft)}
+html[data-theme="dark"] .map-route{fill:none;stroke:var(--purple)}
+html[data-theme="dark"] .route-map{border:1px solid var(--blue-mid);background:#162639}
+html[data-theme="dark"] .route-map-msg{color:#b4b9c6;background:#162639}
+html[data-theme="dark"] .route-stops li{border-bottom:1px solid var(--blue-mid)}
+html[data-theme="dark"] .route-stops li::before{background:var(--purple);color:#fff}
+html[data-theme="dark"] .route-stops .part-title{color:var(--purple-dark)}
+html[data-theme="dark"] .route-stops .part-link{color:var(--purple-dark)}
+html[data-theme="dark"] .route-stops li.start::before{background:#263d5a}
+html[data-theme="dark"] .route-stops .stop-note{color:#b4b9c6}
+html[data-theme="dark"] .route-stops .stop-leg{color:#b4b9c6}
+html[data-theme="dark"] .route-stops li.done::before{background:#263d5a}
+html[data-theme="dark"] .route-stops .stop-time{background:#162639;color:#afb9ca}
+html[data-theme="dark"] .fb-star{border:1px solid var(--border);background:#1b1729;color:#d8dde6}
+html[data-theme="dark"] .fb-star:hover{border-color:#452f6e}
+html[data-theme="dark"] .fb-star.on{color:var(--purple);background:var(--lilac);border-color:var(--purple)}
+html[data-theme="dark"] .fb-stop{border-bottom:1px solid var(--blue-mid)}
+html[data-theme="dark"] .fb-text{color:var(--text);background:var(--bg);border:1px solid var(--border)}
+html[data-theme="dark"] .fb-text:focus{outline:none;border-color:var(--purple);background:#1b1729;box-shadow:0 0 0 4px rgba(106, 53, 210, 0.12)}
+html[data-theme="dark"] .route-steps{color:#d1d5df}
+html[data-theme="dark"] .route-steps li.step-stop{color:var(--purple)}
+html[data-theme="dark"] .nav-bar{border:1px solid var(--blue-mid);background:#1b1729}
+html[data-theme="dark"] .nav-info{color:#b4b9c6}
+html[data-theme="dark"] .route-stops .stop-todo{background:#211639;color:var(--purple)}
+html[data-theme="dark"] .walk-open{background:none;color:var(--purple)}
+html[data-theme="dark"] .pick-btn{border:1px solid var(--blue-mid);background:#1b1729;color:var(--purple)}
+html[data-theme="dark"] .pick-btn:hover{background:#1f1537;border-color:#3d2b65}
+html[data-theme="dark"] .picker{background:rgba(30, 24, 48, .45)}
+html[data-theme="dark"] .picker-card{background:#1b1729;box-shadow:0 30px 80px rgba(0,0,0,0.5)}
+html[data-theme="dark"] .picker-sub{color:#b4b9c6}
+html[data-theme="dark"] .picker-x{border:1px solid var(--blue-mid);background:#1b1729}
+html[data-theme="dark"] .picker-map{border:1px solid var(--blue-mid);background:#162639}
+html[data-theme="dark"] .picker-addr{background:#152336}
+html[data-theme="dark"] .walk-card{border:1px solid var(--border);background:#1b1729}
+html[data-theme="dark"] .walk-ic{background:var(--lilac)}
+html[data-theme="dark"] .walk-ic.quick{background:var(--blue-soft)}
+html[data-theme="dark"] .walk-meta{color:var(--muted)}
+html[data-theme="dark"] .tag.blue{background:var(--blue-soft);color:var(--blue-ink)}
+html[data-theme="dark"] .walk-del{background:none;color:var(--muted)}
+html[data-theme="dark"] .walk-del:hover,html[data-theme="dark"] .walk-del.confirm{color:var(--error)}
+html[data-theme="dark"] .status{background:var(--blue-soft);color:var(--blue-ink)}
+html[data-theme="dark"] .action-card.main .ic{color:var(--white)}
+html[data-theme="dark"] .more-settings > summary{border:1px dashed var(--purple);background:var(--lilac)}
+html[data-theme="dark"] .more-title{color:var(--purple-dark)}
+html[data-theme="dark"] .more-opt{color:var(--muted)}
+html[data-theme="dark"] .more-sub{color:var(--muted)}
+html[data-theme="dark"] .trip-how{background:var(--lilac)}
+html[data-theme="dark"] .trip-how-title{color:var(--purple-dark)}
+html[data-theme="dark"] .q-card{border:1px solid var(--border);background:rgba(27,23,41,0.85)}
+html[data-theme="dark"] .q-num{background:linear-gradient(135deg, var(--lilac), var(--blue-soft));color:var(--purple)}
+html[data-theme="dark"] .q-sub{color:var(--muted)}
+html[data-theme="dark"] .seg{background:var(--blue-soft)}
+html[data-theme="dark"] .seg .chip{border:none;background:transparent;color:var(--blue-ink)}
+html[data-theme="dark"] .seg .chip:hover{background:rgba(27,23,41,0.7)}
+html[data-theme="dark"] .seg .chip.selected{background:#1b1729;color:var(--purple);box-shadow:0 4px 14px rgba(0,0,0,0.3)}
+html[data-theme="dark"] .opt-desc{color:var(--muted)}
+html[data-theme="dark"] .chip.opt::after{border:2px solid var(--border)}
+html[data-theme="dark"] .chip.opt.selected::after{border-color:var(--purple);background:radial-gradient(circle, var(--purple) 0 4px, #1b1729 5px)}
+html[data-theme="dark"] .chip.opt.selected .opt-title{color:var(--purple-dark)}
+html[data-theme="dark"] .nick-input .at{color:var(--purple)}
+html[data-theme="dark"] .nick-input input{background:#1b1729}
+html[data-theme="dark"] .friend-status.bad{color:var(--error)}
+html[data-theme="dark"] .friend-pick .hint{color:var(--muted)}
+html[data-theme="dark"] .friend-chip{border:1px solid var(--border);background:#1b1729;color:var(--purple-dark)}
+html[data-theme="dark"] .friend-chip:hover,html[data-theme="dark"] .friend-chip.selected{border-color:var(--purple);background:var(--lilac)}
+html[data-theme="dark"] .friend-add-link{background:none;color:var(--purple)}
+html[data-theme="dark"] .friend-ic{color:var(--purple-dark)}
+html[data-theme="dark"] .friends-heading{color:var(--muted)}
+html[data-theme="dark"] .drawer-badge{background:var(--purple-dark);color:#fff}
+html[data-theme="dark"] .input-icon svg{color:var(--purple)}
+html[data-theme="dark"] .builder-bar{border:1px solid var(--blue-mid);background:rgba(27,23,41,0.97);box-shadow:0 14px 40px rgba(0,0,0,0.32)}
+html[data-theme="dark"] .bar-summary{color:var(--muted)}
+html[data-theme="dark"] .bar-summary b{color:var(--text)}
+html[data-theme="dark"] .about-final-sub{color:var(--muted)}
+html[data-theme="dark"] .scroll-cue{background:none;border:none;color:var(--purple)}
+html[data-theme="dark"] .scroll-cue:hover{background:none}
+html[data-theme="dark"] .pain-row{border-top:1px solid var(--border)}
+html[data-theme="dark"] .pain-row:last-child{border-bottom:1px solid var(--border)}
+html[data-theme="dark"] .pain-q{color:var(--text)}
+html[data-theme="dark"] .pain-a{color:var(--muted)}
+html[data-theme="dark"] .pain-a b{color:var(--purple)}
+html[data-theme="dark"] .biz-teaser{background:var(--lilac)}
+html[data-theme="dark"] .biz-teaser p{color:var(--muted)}
+html[data-theme="dark"] .biz-teaser .btn-secondary{color:var(--purple)}
+html[data-theme="dark"] .head-link{background:none;border:none;color:var(--muted)}
+html[data-theme="dark"] .head-link:hover{color:var(--purple);background:none}
+html[data-theme="dark"] .biz-lead{color:var(--muted)}
+html[data-theme="dark"] .who-card{background:rgba(27,23,41,0.85);border:1px solid var(--border)}
+html[data-theme="dark"] .who-card .ic{background:var(--lilac)}
+html[data-theme="dark"] .who-card p{color:var(--muted)}
+html[data-theme="dark"] .biz-steps > div{background:rgba(27,23,41,0.85);border:1px solid var(--border)}
+html[data-theme="dark"] .biz-steps .n{color:var(--purple-soft)}
+html[data-theme="dark"] .biz-steps p{color:var(--muted)}
+html[data-theme="dark"] .biz-rules{background:rgba(27,23,41,0.85);border:1px solid var(--border)}
+html[data-theme="dark"] .biz-rules li{border-top:1px solid var(--border);color:var(--text)}
+html[data-theme="dark"] .biz-rules li:first-child{border-top:none}
+html[data-theme="dark"] .biz-rules li::before{background:var(--purple)}
+html[data-theme="dark"] .biz-contact p{color:var(--muted)}
+html[data-theme="dark"] .w3-btn{border:none}
+html[data-theme="dark"] .w3-btn.w3-p:hover{background:var(--purple-dark)}
+html[data-theme="dark"] .w3-btn.w3-s:hover{background:#221e2f}
+html[data-theme="dark"] .w3 .accent{color:var(--purple)}
+html[data-theme="dark"] .w3-kicker{color:var(--purple)}
+html[data-theme="dark"] .w3-lead{color:var(--muted)}
+html[data-theme="dark"] .w3-btn.w3-p{background:var(--purple);color:#fff;box-shadow:0 10px 24px rgba(106,53,210,.25)}
+html[data-theme="dark"] .w3-btn.w3-s{background:#1b1729;border:1px solid var(--border);color:var(--text)}
+html[data-theme="dark"] .w3-facts{color:var(--muted)}
+html[data-theme="dark"] .w3-facts span::before{background:var(--purple-soft)}
+html[data-theme="dark"] .w3-map{background:#241e32;border:1px solid var(--border);box-shadow:0 30px 60px rgba(0,0,0,0.24)}
+html[data-theme="dark"] .w3-chip{background:#1b1729;box-shadow:0 12px 30px rgba(0,0,0,0.28)}
+html[data-theme="dark"] .w3-chip small{color:var(--muted)}
+html[data-theme="dark"] .w3-meet{background:#1b1729;color:var(--purple);box-shadow:0 6px 16px rgba(0,0,0,0.24)}
+html[data-theme="dark"] .w3-bar{background:var(--lilac)}
+html[data-theme="dark"] .w3-bar i{background:var(--purple)}
+html[data-theme="dark"] .w3-card{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .w3-card p{color:var(--muted)}
+html[data-theme="dark"] .w3-num{background:var(--lilac);color:var(--purple)}
+html[data-theme="dark"] .w3-mini{background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+html[data-theme="dark"] .w3-mini .w3-opt{background:#1b1729;border:1px solid var(--border);color:var(--text)}
+html[data-theme="dark"] .w3-mini .w3-opt.w3-on{background:var(--purple);border-color:var(--purple);color:#fff}
+html[data-theme="dark"] .w3-stop{border-bottom:1px dashed var(--border)}
+html[data-theme="dark"] .w3-stop:last-child{border:none}
+html[data-theme="dark"] .w3-stop b{color:var(--text)}
+html[data-theme="dark"] .w3-story::before{border-top:3px dashed var(--purple-soft)}
+html[data-theme="dark"] .w3-dot{background:#1b1729;border:3px solid var(--purple)}
+html[data-theme="dark"] .w3-sc:nth-child(2) .w3-dot{border-color:var(--blue-ink)}
+html[data-theme="dark"] .w3-sc:nth-child(3) .w3-dot{background:var(--purple)}
+html[data-theme="dark"] .w3-sc .w3-who{color:var(--purple)}
+html[data-theme="dark"] .w3-sc p{color:var(--muted)}
+html[data-theme="dark"] .w3-insta{background:var(--lilac)}
+html[data-theme="dark"] .w3-insta li{border-top:1px solid #36275a}
+html[data-theme="dark"] .w3-insta li::before{color:var(--purple)}
+html[data-theme="dark"] .w3-phone{background:#1e1b2f;box-shadow:0 30px 60px rgba(0,0,0,0.5)}
+html[data-theme="dark"] .w3-story-card{background:linear-gradient(170deg,#7b45dd,#4b22a8);color:#fff}
+html[data-theme="dark"] .w3-story-card .w3-st div{background:rgba(27,23,41,0.14)}
+html[data-theme="dark"] .w3-row{border-top:1px solid var(--border)}
+html[data-theme="dark"] .w3-row:last-child{border-bottom:1px solid var(--border)}
+html[data-theme="dark"] .w3-a{color:var(--muted)}
+html[data-theme="dark"] .w3-a b{color:var(--purple)}
+html[data-theme="dark"] .w3-biz{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .w3-biz p{color:var(--muted)}
+@media (max-width:760px){html[data-theme="dark"] .w3-story::before{border-top:none;border-left:3px dashed var(--purple-soft)}
+}html[data-theme="dark"] .w3-band::before{background:linear-gradient(180deg,rgba(27,23,41,0.9),rgba(27,23,41,0.9))}
+html[data-theme="dark"] .w3-band .w3-card{box-shadow:0 14px 30px rgba(0,0,0,0.12)}
+html[data-theme="dark"] .logo{color:#d7d1e6}
+html[data-theme="dark"] .logo .accent{color:var(--purple)}
+@media (max-width: 600px){html[data-theme="dark"] .drawer-clock{color:var(--muted)}
+html[data-theme="dark"] .drawer-clock b{color:var(--text)}
+}html[data-theme="dark"] .avatar.has-photo{color:transparent}
+html[data-theme="dark"] .avatar-edit::after{background:#1b1729;border:1px solid var(--border);box-shadow:0 4px 10px rgba(0,0,0,0.24)}
+html[data-theme="dark"] .field .hint.bad,html[data-theme="dark"] .nick-count.full{color:#e495a3}
+html[data-theme="dark"] .nick-wrap > span{color:var(--muted)}
+html[data-theme="dark"] .profile-warn{background:#3a2b16;border:1px solid #6e562f;color:#e6ddd0}
+html[data-theme="dark"] .dl-demo{background:#211639;border:1px solid #3b285e;color:#cfc8e1}
+html[data-theme="dark"] .dl-card{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .dl-card.mine{border-color:var(--purple);box-shadow:0 0 0 3px rgba(106,53,210,.10)}
+html[data-theme="dark"] .dl-head .dl-sub{color:var(--muted)}
+html[data-theme="dark"] .dl-pill{background:var(--lilac-2, #23163a);color:var(--purple)}
+html[data-theme="dark"] .dl-steps .a2hs-ico{color:var(--purple)}
+html[data-theme="dark"] .dl-status{color:var(--muted)}
+html[data-theme="dark"] .dl-status.ok{color:#cae3d5}
+html[data-theme="dark"] .a2hs{background:#1b1729;border:1px solid #39285d;box-shadow:0 14px 40px rgba(0,0,0,0.36);color:var(--text)}
+html[data-theme="dark"] .a2hs .a2hs-ico{color:var(--purple)}
+html[data-theme="dark"] .a2hs-close{background:var(--lilac-2);box-shadow:none;color:var(--muted)}
+html[data-theme="dark"] .tg-card{border:1px solid var(--border);background:#1b1729}
+html[data-theme="dark"] .tg-card.on{border-color:#3e2b65}
+html[data-theme="dark"] .tg-card .tg-logo{background:#2aabee}
+html[data-theme="dark"] .tg-card p{color:var(--muted)}
+html[data-theme="dark"] .tg-btns .soft{color:var(--muted)}
+html[data-theme="dark"] </style>
+
+<style>
+
+.pass{background:linear-gradient(115deg,#1b1729 0,#1e1332 45%,#1f1536 100%);box-shadow:0 24px 60px rgba(0,0,0,0.2);border:1px solid #372556}
+html[data-theme="dark"] .pass .avatar.big{background:linear-gradient(150deg,var(--purple-soft),var(--purple));box-shadow:0 0 0 6px rgba(255,255,255,0.15),0 0 0 8px rgba(255,255,255,0.15)}
+html[data-theme="dark"] .pass .avatar-edit::after{background:#1b1729 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a35d2' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/17px no-repeat}
+html[data-theme="dark"] .pass-kicker{color:var(--purple)}
+html[data-theme="dark"] .pass h1{color:#d7d1e6}
+html[data-theme="dark"] .pass-edit{color:var(--purple);background:var(--lilac)}
+html[data-theme="dark"] .pass-sub{color:var(--muted)}
+html[data-theme="dark"] .pass .tag{background:var(--lilac);color:var(--purple-dark)}
+html[data-theme="dark"] .pass-nick .nick-wrap input{background:#1b1729}
+html[data-theme="dark"] .pass-nick .hint.ok{color:var(--success)}
+html[data-theme="dark"] .pass-stub{background:linear-gradient(145deg,#7a45e0 0%,#5a2cc2 100%);color:#fff}
+html[data-theme="dark"] .pass-stub::before{border-left:2px dashed rgba(56,56,56,0.55)}
+html[data-theme="dark"] .pass-stub .pass-pattern i{color:#fff!important}
+html[data-theme="dark"] .pass-notch{background:var(--bg);border:1px solid #372556}
+html[data-theme="dark"] .pass-h b{color:#d7d1e6}
+html[data-theme="dark"] .pass-h span{color:var(--muted)}
+html[data-theme="dark"] .route-stub{background:linear-gradient(90deg,#1b1729 0,#1e1332 100%);border:1px solid var(--border);color:inherit}
+html[data-theme="dark"] button.route-stub:hover{box-shadow:0 12px 26px rgba(0,0,0,0.2)}
+html[data-theme="dark"] .mini-map{background:#1e1537}
+html[data-theme="dark"] .route-stub .rs-title{color:#d7d1e6}
+html[data-theme="dark"] .route-stub .rs-meta{color:var(--muted)}
+html[data-theme="dark"] .route-stub .rs-go{color:var(--purple);background:none}
+html[data-theme="dark"] .route-stub .rs-km{border-left:2px dashed #37265a;background:linear-gradient(160deg,#1f1536 0,#251840 100%)}
+html[data-theme="dark"] .route-stub .rs-km b{color:var(--purple)}
+html[data-theme="dark"] .route-stub .rs-km small{color:var(--muted)}
+html[data-theme="dark"] .pass-more{background:none;color:var(--purple)}
+html[data-theme="dark"] .pass-empty,html[data-theme="dark"] .pass-locked{border:2px dashed #39285d;background:linear-gradient(160deg,#1b1729 0,#221639 100%)}
+html[data-theme="dark"] .pass-locked .lock{background:var(--lilac)}
+html[data-theme="dark"] .pass-empty b,html[data-theme="dark"] .pass-locked b{color:#d7d1e6}
+html[data-theme="dark"] .pass-empty p,html[data-theme="dark"] .pass-locked p{color:var(--muted)}
+html[data-theme="dark"] .side-card{background:linear-gradient(160deg,#1b1729 0,#211435 100%);border:1px solid var(--border)}
+html[data-theme="dark"] .side-card .hint{color:var(--muted)}
+html[data-theme="dark"] .tg-row{background:none;color:inherit}
+html[data-theme="dark"] .tg-row h4{color:#d7d1e6}
+html[data-theme="dark"] .tg-row p{color:var(--muted)}
+html[data-theme="dark"] .tg-switch{background:#2e283e}
+html[data-theme="dark"] .tg-switch::after{background:#1b1729;box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+html[data-theme="dark"] .tg-row[aria-checked="true"] .tg-switch{background:var(--purple)}
+html[data-theme="dark"] .tg-state{background:#251f32;color:var(--muted)}
+html[data-theme="dark"] .tg-row[aria-checked="true"] .tg-state{background:var(--lilac);color:var(--purple-dark)}
+html[data-theme="dark"] .symset button{border:1.5px solid var(--border);background:#1b1729}
+html[data-theme="dark"] .symset button b{color:var(--purple)}
+html[data-theme="dark"] .symset button small{color:var(--muted)}
+html[data-theme="dark"] .symset button.on{border-color:var(--purple);background:var(--lilac);box-shadow:0 0 0 3px rgba(106,53,210,.12)}
+html[data-theme="dark"] .friend-dots i{border:3px solid #383838}
+html[data-theme="dark"] .friend-dots i:nth-child(5n+1){background:var(--purple);color:#fff}
+html[data-theme="dark"] .friend-dots i:nth-child(5n+2){background:var(--purple-soft);color:#fff}
+html[data-theme="dark"] .friend-dots i:nth-child(5n+3){background:#22173c;color:var(--purple-dark)}
+html[data-theme="dark"] .friend-dots i:nth-child(5n+4){background:var(--blue);color:#d7d1e6}
+html[data-theme="dark"] .friend-dots i:nth-child(5n){background:var(--lilac);color:var(--purple-dark)}
+html[data-theme="dark"] .friend-dots em{color:var(--muted)}
+html[data-theme="dark"] .profile-prefs-title{color:#d7d1e6}
+html[data-theme="dark"] .pass-nick .hint.bad{color:#e495a3}
+html[data-theme="dark"] .pass-nick .hint.bad .nick-count{color:#e495a3}
+@media (max-width:760px){html[data-theme="dark"] .pass-stub::before{border-top:2px dashed rgba(56,56,56,0.55)}
+}html[data-theme="dark"].booting .boot{color:var(--muted)}
+html[data-theme="dark"] .place-chip{color:var(--text);background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .place-chip:hover{border-color:#452f6e}
+html[data-theme="dark"] .place-chip.selected{border-color:var(--purple);background:var(--lilac);color:var(--purple-dark)}
+html[data-theme="dark"] .place-chip.ghost{color:var(--purple);background:transparent}
+html[data-theme="dark"] .place-tip{color:var(--muted)}
+html[data-theme="dark"] .place-tip.strong{color:var(--text)}
+html[data-theme="dark"] .place-item{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .place-ico{background:var(--lilac)}
+html[data-theme="dark"] .place-body span{color:var(--muted)}
+html[data-theme="dark"] .place-del{background:transparent;color:var(--muted)}
+html[data-theme="dark"] .place-del:hover{background:#221537;color:var(--error)}
+html[data-theme="dark"] #placeNameWrap input{color:var(--text);background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .meet-block{border-top:1px dashed var(--blue-mid)}
+html[data-theme="dark"] .meet-times{color:var(--purple)}
+html[data-theme="dark"] .chip.meet-opt.selected .meet-times{color:inherit}
+html[data-theme="dark"] .meet-self{color:var(--muted)}
+html[data-theme="dark"] .when-row select,html[data-theme="dark"] .when-row input{color:var(--text);background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .route-stops .stop-who{background:#162639;color:var(--blue-ink)}
+html[data-theme="dark"] .route-stops .stop-who.both{background:var(--purple);color:#fff}
+html[data-theme="dark"] .invite-card .invite-line{color:var(--muted)}
+html[data-theme="dark"] .invites-head{color:var(--purple)}
+html[data-theme="dark"] .invite{background:#1b1729;border:1px solid var(--border)}
+html[data-theme="dark"] .invite.needs{border-color:var(--purple);box-shadow:0 8px 24px rgba(106,53,210,.12)}
+html[data-theme="dark"] .invite.needs .invite-title::after{background:var(--error)}
+html[data-theme="dark"] .invite-when{color:var(--purple)}
+html[data-theme="dark"] .invite-facts,html[data-theme="dark"] .invite-places{color:var(--muted)}
+html[data-theme="dark"] .invite-btns .soft{color:var(--muted)}
+html[data-theme="dark"] .danger-card{border:1px solid #5f2935;background:#1b1729}
+html[data-theme="dark"] .danger-card p{color:var(--muted)}
+html[data-theme="dark"] .btn-danger-soft{border:1px solid #682d3a;background:#1b1729;color:var(--error)}
+html[data-theme="dark"] .btn-danger-soft:hover{background:#34141a}
+html[data-theme="dark"] .btn-danger{background:var(--error);color:#fff}
+html[data-theme="dark"] .tv-modal{background:rgba(30,27,47,.45)}
+html[data-theme="dark"] .tv-modal-box{background:#1b1729;box-shadow:0 30px 80px rgba(0,0,0,0.5)}
+html[data-theme="dark"] .tv-modal-box ul{color:var(--muted)}
+html[data-theme="dark"] .tv-toast{background:var(--text);color:#fff}
+
+
+html[data-theme="dark"] .blob-1 { background: radial-gradient(circle, rgba(106,53,210,.30) 0%, rgba(106,53,210,.12) 40%, rgba(106,53,210,0) 70%); }
+html[data-theme="dark"] .blob-2 { background: radial-gradient(circle, rgba(70,90,150,.22) 0%, rgba(70,90,150,.08) 40%, rgba(70,90,150,0) 70%); }
+html[data-theme="dark"] .blob-3 { background: radial-gradient(circle, rgba(120,70,220,.18) 0%, rgba(120,70,220,.06) 40%, rgba(120,70,220,0) 70%); }
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] .option:focus-visible { outline-color: #b996ff; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #6f6890; }
+html[data-theme="dark"] img { color-scheme: light; }
+
+/* ---------- плавные отклики на нажатия ---------- */
+.btn-primary, .btn-secondary, .back-link, .drawer-item, .chip, .option, .tag {
+    -webkit-tap-highlight-color: transparent;
+}
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.drawer-item:active,
+.back-link:active { transform: scale(.97); }
+.progress-bar { transition: width .6s cubic-bezier(.22,.9,.28,1); }
+
+/* экраны: мягкое проявление (детали всплывают по очереди из скрипта) */
+.screen { animation: v35fade .3s ease; }
+@keyframes v35fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- плашка «тема как на телефоне» ---------- */
+.tv-note {
+    position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 400; max-width: 520px; margin: 0 auto;
+    display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 18px;
+    background: var(--white); color: var(--text); border: 1px solid var(--border);
+    box-shadow: 0 18px 44px rgba(40,20,90,.18);
+    transform: translateY(140%); opacity: 0; transition: transform .55s cubic-bezier(.34,1.25,.64,1), opacity .3s;
+}
+html[data-theme="dark"] .tv-note { background: #1b1729; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
+.tv-note.show { transform: none; opacity: 1; }
+.tv-note p { margin: 0; flex: 1; font-size: 14px; line-height: 1.4; }
+.tv-note p b { display: block; font-size: 15px; }
+.tv-note p span { color: var(--muted); }
+.tv-note button { border: 0; border-radius: 12px; padding: 10px 14px; min-height: 44px; font: inherit; font-weight: 700; background: var(--purple); color: #fff; cursor: pointer; flex: none; }
+
+/* ---------- выбор темы в меню ---------- */
+.drawer-theme { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.drawer-theme .ic { flex: none; }
+.drawer-theme .lbl { font-weight: 600; flex: none; }
+.theme-seg { display: flex; flex: 1; gap: 4px; background: var(--lilac-2); padding: 4px; border-radius: 12px; }
+.theme-seg button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 7px 4px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background-color .25s, color .25s; }
+.theme-seg button.on { background: var(--white); color: var(--text); box-shadow: 0 2px 8px rgba(40,20,90,.12); }
+html[data-theme="dark"] .theme-seg button.on { background: #2e2746; box-shadow: none; }
+
+/* ---------- кнопка «зажми» при регистрации ---------- */
+.hold-btn {
+    position: relative; overflow: hidden; isolation: isolate;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+    transition: transform .35s cubic-bezier(.34,1.25,.64,1);
+}
+.hold-btn::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, #8f5cff, #c27bff);
+    transform-origin: left; transform: scaleX(var(--hold, 0)); will-change: transform;
+}
+.hold-btn.pressing { transform: scale(.96); }
+.hold-btn.releasing::before { transition: transform .35s cubic-bezier(.22,.9,.28,1); }
+.hold-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 10px 0 0; min-height: 18px; }
+.hold-hint.nudge { color: var(--purple); }
+
+/* ---------- «взрыв» после регистрации ---------- */
+.tv-boom { position: fixed; inset: 0; z-index: 1000; visibility: hidden; pointer-events: none; overflow: hidden; }
+.tv-boom.open { visibility: visible; pointer-events: auto; }
+.tv-boom .bg { position: absolute; left: 0; top: 0; border-radius: 50%; transform: scale(0); will-change: transform;
+    background: radial-gradient(circle, #8a4dff 0%, #6a35d2 40%, #4a22a8 70%); }
+.tv-boom canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tv-boom .menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; color: #fff; }
+.tv-boom h2 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; line-height: 1.15; overflow-wrap: anywhere; }
+.tv-boom .sub { margin: 0 0 26px; color: rgba(255,255,255,.82); font-size: 16px; }
+.tv-boom .item { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.12); color: #fff;
+    border-radius: 18px; padding: 16px; font: inherit; font-size: 17px; font-weight: 650; cursor: pointer;
+    transition: transform .3s cubic-bezier(.34,1.25,.64,1); }
+.tv-boom .item:active { transform: scale(.97); }
+.tv-boom .item i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 20px; flex: none; }
+.tv-boom .close { margin-top: 10px; align-self: center; background: none; border: 0; color: rgba(255,255,255,.85); font: inherit; font-weight: 600; padding: 12px 16px; cursor: pointer; }
+
+.tv-hap { position: absolute; left: -9999px; top: 0; opacity: 0; pointer-events: none; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+</style>
 </head>
 
 <body>
@@ -3654,7 +4174,7 @@ body.modal-open{overflow:hidden}
     <div class="drawer-sep"></div>
     <button class="drawer-item logout" onclick="logout()"><span class="ic">↩</span>Выйти</button>
 
-    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 25 ноя · v34.2</span></div>
+    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 2 дек · v35</span></div>
 </aside>
 
 
@@ -7203,6 +7723,7 @@ document.getElementById("registerForm").addEventListener("submit", async e => {
             go("checkEmail");
         } else {
             enterApp(result.user);
+            if (window.tvCelebrate) window.tvCelebrate();   // v35: «взрыв» и меню — только после регистрации
         }
     } catch (err) {
         if (err && err.message === "USERNAME_TAKEN") {
@@ -12979,5 +13500,312 @@ setTimeout(() => document.documentElement.classList.remove("booting"), 8000);
 })();
 </script>
 
+<script>
+/* =============================================================
+   v35: ТЁМНАЯ ТЕМА, МЯГКИЕ АНИМАЦИИ, ВИБРАЦИЯ, «ВЗРЫВ» ПОСЛЕ РЕГИСТРАЦИИ
+   ============================================================= */
+(function v35() {
+    const root = document.documentElement;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const EASE = "cubic-bezier(.22,.9,.28,1)";
+    const SPRING = "cubic-bezier(.34,1.2,.64,1)";
+    const ls = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+    };
+    const anim = (el, kf, opt) => (!reduce && el && el.animate) ? el.animate(kf, opt) : null;
+
+    /* ---------- вибрация ---------- */
+    // Android: navigator.vibrate. iPhone (Safari) так не умеет: на iOS 18+ работает только
+    // лёгкий «тик» от переключателя, и только прямо в момент нажатия.
+    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const canVibrate = typeof navigator.vibrate === "function" && navigator.maxTouchPoints > 0;
+    let hapLabel = null;
+    if (!canVibrate && isIOS) {
+        const sw = document.createElement("input");
+        sw.type = "checkbox"; sw.setAttribute("switch", ""); sw.id = "tvHapSwitch"; sw.className = "tv-hap";
+        sw.tabIndex = -1; sw.setAttribute("aria-hidden", "true");
+        hapLabel = document.createElement("label");
+        hapLabel.htmlFor = "tvHapSwitch"; hapLabel.className = "tv-hap"; hapLabel.setAttribute("aria-hidden", "true");
+        [sw, hapLabel].forEach(n => { n.addEventListener("click", e => e.stopPropagation()); document.body.appendChild(n); });
+    }
+    function buzz(pattern) {
+        if (canVibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
+        else if (hapLabel) { try { hapLabel.click(); } catch (e) {} }
+    }
+    window.tvBuzz = buzz;
+
+    /* ---------- тема ---------- */
+    const sysDark = matchMedia("(prefers-color-scheme: dark)");
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    function themeChoice() { const t = ls.get("tv_theme"); return t === "dark" || t === "light" ? t : "auto"; }
+    function resolved(choice) { return choice === "auto" ? (sysDark.matches ? "dark" : "light") : choice; }
+    function paint() {
+        root.dataset.theme = resolved(themeChoice());
+        if (metaTheme) metaTheme.setAttribute("content", root.dataset.theme === "dark" ? "#110e1c" : "#f9f9fb");
+        document.querySelectorAll(".theme-seg button").forEach(b => b.classList.toggle("on", b.dataset.t === themeChoice()));
+    }
+    function setTheme(choice, fromEl) {
+        const before = root.dataset.theme;
+        const apply = () => { ls.set("tv_theme", choice === "auto" ? null : choice); paint(); };
+        if (resolved(choice) === before || reduce || !document.startViewTransition || !fromEl) { apply(); return; }
+        const r = fromEl.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.startViewTransition(apply).ready.then(() => {
+            root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+                { duration: 500, easing: EASE, pseudoElement: "::view-transition-new(root)" });
+        }).catch(() => {});
+    }
+    if (sysDark.addEventListener) sysDark.addEventListener("change", () => { if (themeChoice() === "auto") paint(); });
+
+    // переключатель в меню
+    const drawer = document.getElementById("drawer");
+    const sep = drawer && drawer.querySelector(".drawer-sep");
+    if (sep) {
+        const row = document.createElement("div");
+        row.className = "drawer-theme";
+        row.innerHTML = '<span class="ic">🌗</span><span class="lbl">Тема</span><div class="theme-seg" role="group" aria-label="Тема">' +
+            '<button type="button" data-t="auto">Авто</button><button type="button" data-t="light">Светлая</button><button type="button" data-t="dark">Тёмная</button></div>';
+        sep.parentNode.insertBefore(row, sep);
+        row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { buzz(8); setTheme(b.dataset.t, b); hideNote(); }));
+    }
+    paint();
+
+    // плашка: один раз, если тёмная тема включилась сама по настройке телефона
+    const note = document.createElement("div");
+    note.className = "tv-note"; note.setAttribute("role", "status");
+    note.innerHTML = '<p><b>Тёмная тема, как на телефоне</b><span>Поменять можно в меню → «Тема».</span></p><button type="button">Понятно</button>';
+    document.body.appendChild(note);
+    function hideNote() { note.classList.remove("show"); ls.set("tv_theme_note", "1"); }
+    note.querySelector("button").addEventListener("click", () => { buzz(8); hideNote(); });
+    if (themeChoice() === "auto" && root.dataset.theme === "dark" && !ls.get("tv_theme_note")) {
+        setTimeout(() => note.classList.add("show"), 1600);
+    }
+
+    /* ---------- всплытие деталей экрана ---------- */
+    function riseIn(els, base) {
+        if (reduce) return;
+        els.forEach((el, i) => anim(el, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+            { duration: 480, delay: (base || 0) + Math.min(i, 8) * 45, easing: EASE, fill: "backwards" }));
+    }
+    const io = ("IntersectionObserver" in window) ? new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            io.unobserve(en.target);
+            anim(en.target, [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: EASE });
+        });
+    }, { rootMargin: "0px 0px -8% 0px" }) : null;
+
+    function revealScreen(id) {
+        const s = document.getElementById(id);
+        if (!s || reduce) return;
+        let kids = [...s.children].filter(el => el.offsetParent !== null && !el.classList.contains("question"));
+        if (id === "survey") kids = kids.concat([...(s.querySelector(".question.active") || s).children]);
+        const inView = [], below = [];
+        kids.forEach(el => (el.getBoundingClientRect().top < innerHeight ? inView : below).push(el));
+        riseIn(inView.slice(0, 12));
+        if (io) below.forEach(el => io.observe(el));
+    }
+    const _go = go;
+    go = function (id) {
+        const prev = currentScreen;
+        _go.apply(this, arguments);
+        if (currentScreen !== prev) revealScreen(currentScreen);
+    };
+
+    /* ---------- опросник: вопрос уходит, следующий всплывает ---------- */
+    let dir = 1, busy = false;
+    function leaveThen(d, fn) {
+        const within = d > 0 ? currentQuestion < questions.length - 1 : currentQuestion > 0;
+        if (reduce || !within || busy || currentScreen !== "survey") { dir = d; return fn(); }
+        busy = true; dir = d;
+        const q = questions[currentQuestion];
+        const a = anim(q, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${d > 0 ? -18 : 18}px) scale(.98)` }],
+            { duration: 220, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+        const done = () => { if (a) a.cancel(); busy = false; fn(); };
+        a ? a.finished.then(done, done) : done();
+    }
+    const _next = nextQuestion, _prev = previousQuestion, _upd = updateScreen, _sel = selectOption;
+    nextQuestion = function () { buzz(10); leaveThen(1, () => _next()); };
+    previousQuestion = function () { buzz(8); leaveThen(-1, () => _prev()); };
+    updateScreen = function () {
+        _upd();
+        const q = questions[currentQuestion];
+        if (!q || reduce || currentScreen !== "survey") return;
+        anim(q, [{ opacity: 0, transform: `translateY(${dir > 0 ? 26 : -26}px) scale(.97)` }, { opacity: 1, transform: "none" }],
+            { duration: 540, easing: SPRING });
+        riseIn([...q.querySelectorAll(".question-number, h1, .subtitle, .option")], 90);
+        dir = 1;
+    };
+    // вопрос с одним ответом — сам переходит дальше
+    let autoT = 0;
+    selectOption = function (option) {
+        _sel(option);
+        const q = option.closest(".question");
+        clearTimeout(autoT);
+        if (q && q.dataset.multiple !== "true" && currentScreen === "survey" && currentQuestion < questions.length - 1) {
+            autoT = setTimeout(() => { if (questions[currentQuestion] === q && !document.getElementById("nextBtn").disabled) nextQuestion(); }, 480);
+        }
+    };
+
+    /* ---------- отклик на выбор вариантов ---------- */
+    document.addEventListener("click", e => {
+        const t = e.target.closest && e.target.closest(".option, .chip, .tag-pick, .opt");
+        if (!t) return;
+        buzz(10);
+        anim(t, [{ transform: "scale(1)" }, { transform: "scale(.97)" }, { transform: "scale(1.012)" }, { transform: "scale(1)" }],
+            { duration: 380, easing: "ease-out" });
+    }, true);
+
+    /* ---------- меню: пункты выезжают по очереди ---------- */
+    const _open = openMenu;
+    openMenu = function () {
+        _open.apply(this, arguments);
+        buzz(8);
+        if (!drawer || reduce) return;
+        [...drawer.querySelectorAll(".drawer-item, .drawer-theme")].filter(el => el.offsetParent !== null).forEach((el, i) =>
+            anim(el, [{ opacity: 0, transform: "translateX(18px)" }, { opacity: 1, transform: "none" }],
+                { duration: 420, delay: 60 + i * 35, easing: EASE, fill: "backwards" }));
+    };
+
+    /* ---------- регистрация: зажать кнопку ---------- */
+    const form = document.getElementById("registerForm");
+    const btn = document.getElementById("registerBtn");
+    let boomFrom = null;
+    if (form && btn) {
+        btn.classList.add("hold-btn");
+        const hint = document.createElement("p");
+        hint.className = "hold-hint"; hint.textContent = "Зажми кнопку и подержи секунду";
+        btn.insertAdjacentElement("afterend", hint);
+        const HOLD = 900;
+        let t0 = 0, raf = 0, holding = false, next = 0;
+        const set = v => btn.style.setProperty("--hold", v);
+        function down(e) {
+            if (btn.disabled || holding) return;
+            if (e.type === "pointerdown" && e.button !== 0) return;
+            holding = true; t0 = performance.now(); next = 0;
+            btn.classList.remove("releasing"); btn.classList.add("pressing"); hint.classList.remove("nudge"); hint.textContent = "Держи…";
+            buzz(10);
+            raf = requestAnimationFrame(loop);
+        }
+        function loop(now) {
+            if (!holding) return;
+            const p = Math.min(1, (now - t0) / HOLD);
+            set((1 - Math.pow(1 - p, 2)).toFixed(3));
+            if (canVibrate && now - t0 >= next) { try { navigator.vibrate(6 + p * 14); } catch (e) {} next += 190 - p * 130; }
+            if (p >= 1) {
+                holding = false; btn.classList.remove("pressing");
+                const r = btn.getBoundingClientRect();
+                boomFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                hint.textContent = "Зажми кнопку и подержи секунду";
+                set(0);
+                form.requestSubmit ? form.requestSubmit(btn) : form.dispatchEvent(new Event("submit", { cancelable: true }));
+                return;
+            }
+            raf = requestAnimationFrame(loop);
+        }
+        function up() {
+            if (!holding) return;
+            holding = false; cancelAnimationFrame(raf); btn.classList.remove("pressing");
+            btn.classList.add("releasing"); set(0);
+            setTimeout(() => btn.classList.remove("releasing"), 420);
+            hint.textContent = "Чуть рано — подержи около секунды"; hint.classList.add("nudge");
+            if (canVibrate) try { navigator.vibrate(0); } catch (e) {}
+        }
+        btn.addEventListener("pointerdown", down);
+        ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, up));
+        btn.addEventListener("contextmenu", e => e.preventDefault());
+        // обычный тап мышью/пальцем не отправляет форму; Enter с клавиатуры — отправляет как раньше
+        btn.addEventListener("click", e => {
+            if (e.detail === 0) return;
+            e.preventDefault();
+        });
+        btn.addEventListener("keydown", e => { if (e.key === " " && !e.repeat) { e.preventDefault(); down(e); } });
+        btn.addEventListener("keyup", e => { if (e.key === " ") up(); });
+    }
+
+    /* ---------- «взрыв» и меню (только сразу после регистрации) ---------- */
+    let boomEl = null;
+    function buildBoom() {
+        boomEl = document.createElement("div");
+        boomEl.className = "tv-boom"; boomEl.setAttribute("role", "dialog"); boomEl.setAttribute("aria-modal", "true");
+        boomEl.innerHTML = '<div class="bg"></div><canvas></canvas><div class="menu">' +
+            '<h2 class="hello"></h2><p class="sub">Аккаунт создан. С чего начнём?</p>' +
+            '<button class="item" data-go="walkBuilder"><i>🗺️</i>Построить прогулку</button>' +
+            '<button class="item" data-go="quickWalk"><i>⚡</i>Быстрый маршрут</button>' +
+            '<button class="item" data-go="friends"><i>👋</i>Позвать друзей</button>' +
+            '<button class="item" data-go="profile"><i>🙂</i>Мой профиль</button>' +
+            '<button class="close" data-go="home">Позже, на главную</button></div>';
+        document.body.appendChild(boomEl);
+        boomEl.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => closeBoom(b.dataset.go)));
+    }
+    let origin = { x: 0, y: 0 };
+    const reach = () => Math.hypot(Math.max(origin.x, innerWidth - origin.x), Math.max(origin.y, innerHeight - origin.y));
+    window.tvCelebrate = function () {
+        if (!boomEl) buildBoom();
+        origin = boomFrom || { x: innerWidth / 2, y: innerHeight * 0.7 };
+        boomFrom = null;
+        const name = (typeof currentUser !== "undefined" && currentUser && currentUser.username) ? "@" + currentUser.username : "";
+        boomEl.querySelector(".hello").textContent = name ? `Ты с нами, ${name}!` : "Ты с нами!";
+        const bg = boomEl.querySelector(".bg"), end = reach();
+        bg.style.width = bg.style.height = end * 2 + "px";
+        bg.style.left = origin.x - end + "px"; bg.style.top = origin.y - end + "px";
+        boomEl.classList.add("open");
+        buzz([40, 40, 80]);
+        if (reduce) { bg.style.transform = "scale(1)"; return; }
+        bg.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 700, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+        burst(boomEl.querySelector("canvas"));
+        boomEl.querySelectorAll(".hello, .sub, .item, .close").forEach((n, i) =>
+            n.animate([{ opacity: 0, transform: "translateY(24px) scale(.96)" }, { opacity: 1, transform: "none" }],
+                { duration: 520, delay: 520 + i * 70, easing: "cubic-bezier(.34,1.25,.64,1)", fill: "both" }));
+    };
+    function closeBoom(target) {
+        buzz(10);
+        go(target);
+        if (reduce) { boomEl.classList.remove("open"); return; }
+        boomEl.querySelectorAll(".hello, .sub, .item, .close").forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "both" }));
+        const bg = boomEl.querySelector(".bg");
+        bg.animate([{ transform: "scale(1)" }, { transform: "scale(0)" }], { duration: 520, delay: 120, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" })
+            .finished.then(() => boomEl.classList.remove("open"), () => boomEl.classList.remove("open"));
+    }
+    function burst(cv) {
+        const ctx = cv.getContext("2d");
+        const dpr = Math.min(1.5, devicePixelRatio || 1);
+        cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const colors = ["#ffffff", "#e9dcff", "#c9a8ff", "#ffc9ec", "#b996ff", "#fff2b8"];
+        const P = [];
+        for (let i = 0; i < 60; i++) {
+            const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9;
+            P.push({ x: origin.x, y: origin.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, r: 2 + Math.random() * 4.5,
+                c: colors[i % colors.length], life: 1, decay: .010 + Math.random() * .012, sq: Math.random() < .4, rot: Math.random() * 6 });
+        }
+        const rings = [{ r: 10, a: .7, w: 3 }, { r: 0, a: .45, w: 2, d: 6 }];
+        let f = 0;
+        (function draw() {
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            rings.forEach(g => {
+                if (g.d && f < g.d) return; g.r += 18; g.a *= .93;
+                ctx.beginPath(); ctx.arc(origin.x, origin.y, g.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(255,255,255,${g.a})`; ctx.lineWidth = g.w; ctx.stroke();
+            });
+            let alive = 0;
+            P.forEach(p => {
+                if (p.life <= 0) return; alive++;
+                p.vx *= .965; p.vy = p.vy * .965 + .16; p.x += p.vx; p.y += p.vy; p.life -= p.decay; p.rot += .1;
+                ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+                if (p.sq) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }
+                else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+            });
+            ctx.globalAlpha = 1; f++;
+            if (alive) requestAnimationFrame(draw); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+        })();
+    }
+
+    // первый экран при загрузке тоже всплывает
+    requestAnimationFrame(() => revealScreen(currentScreen));
+})();
+
+</script>
 </body>
 </html>
