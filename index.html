@@ -4092,20 +4092,22 @@ html[data-theme="dark"] .theme-seg button.on { background: #2e2746; box-shadow: 
 /* ---------- «взрыв» после регистрации ---------- */
 .tv-boom { position: fixed; inset: 0; z-index: 1000; visibility: hidden; pointer-events: none; overflow: hidden; }
 .tv-boom.open { visibility: visible; pointer-events: auto; }
-.tv-boom .bg { position: absolute; left: 0; top: 0; border-radius: 50%; transform: scale(0); will-change: transform;
+.tv-boom .tvb-bg { position: absolute; left: 0; top: 0; border-radius: 50%; transform: scale(0); will-change: transform;
     background: radial-gradient(circle, #8a4dff 0%, #6a35d2 40%, #4a22a8 70%); }
-.tv-boom canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tv-boom .menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+.tv-boom .tvb-fx { position: absolute; inset: 0; pointer-events: none; }
+.tvb-spark, .tvb-ring { position: absolute; border-radius: 50%; will-change: transform, opacity; }
+.tvb-ring { width: 60px; height: 60px; border: 2px solid rgba(255,255,255,.7); opacity: 0; }
+.tv-boom .tvb-menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
     padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; color: #fff; }
-.tv-boom h2 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; line-height: 1.15; overflow-wrap: anywhere; }
-.tv-boom .sub { margin: 0 0 26px; color: rgba(255,255,255,.82); font-size: 16px; }
-.tv-boom .item { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 10px;
+.tv-boom .tvb-hello { color: #fff; font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; line-height: 1.15; overflow-wrap: anywhere; }
+.tv-boom .tvb-sub { margin: 0 0 26px; color: rgba(255,255,255,.82); font-size: 16px; }
+.tv-boom .tvb-item { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 10px;
     border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.12); color: #fff;
     border-radius: 18px; padding: 16px; font: inherit; font-size: 17px; font-weight: 650; cursor: pointer;
     transition: transform .3s cubic-bezier(.34,1.25,.64,1); }
-.tv-boom .item:active { transform: scale(.97); }
-.tv-boom .item i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 20px; flex: none; }
-.tv-boom .close { margin-top: 10px; align-self: center; background: none; border: 0; color: rgba(255,255,255,.85); font: inherit; font-weight: 600; padding: 12px 16px; cursor: pointer; }
+.tv-boom .tvb-item:active { transform: scale(.97); }
+.tv-boom .tvb-item i { font-style: normal; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 20px; flex: none; }
+.tv-boom .tvb-close { margin-top: 10px; align-self: center; background: none; border: 0; color: rgba(255,255,255,.85); font: inherit; font-weight: 600; padding: 12px 16px; cursor: pointer; }
 
 .tv-hap { position: absolute; left: -9999px; top: 0; opacity: 0; pointer-events: none; }
 
@@ -4174,7 +4176,7 @@ html[data-theme="dark"] .theme-seg button.on { background: #2e2746; box-shadow: 
     <div class="drawer-sep"></div>
     <button class="drawer-item logout" onclick="logout()"><span class="ic">↩</span>Выйти</button>
 
-    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 2 дек · v35.1</span></div>
+    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 2 дек · v35.2</span></div>
 </aside>
 
 
@@ -13730,13 +13732,13 @@ setTimeout(() => document.documentElement.classList.remove("booting"), 8000);
     function buildBoom() {
         boomEl = document.createElement("div");
         boomEl.className = "tv-boom"; boomEl.setAttribute("role", "dialog"); boomEl.setAttribute("aria-modal", "true");
-        boomEl.innerHTML = '<div class="bg"></div><canvas></canvas><div class="menu">' +
-            '<h2 class="hello"></h2><p class="sub">Аккаунт создан. С чего начнём?</p>' +
-            '<button class="item" data-go="walkBuilder"><i>🗺️</i>Построить прогулку</button>' +
-            '<button class="item" data-go="quickWalk"><i>⚡</i>Быстрый маршрут</button>' +
-            '<button class="item" data-go="friends"><i>👋</i>Позвать друзей</button>' +
-            '<button class="item" data-go="profile"><i>🙂</i>Мой профиль</button>' +
-            '<button class="close" data-go="home">Позже, на главную</button></div>';
+        boomEl.innerHTML = '<div class="tvb-bg"></div><div class="tvb-fx"></div><div class="tvb-menu">' +
+            '<h2 class="tvb-hello"></h2><p class="tvb-sub">Аккаунт создан. С чего начнём?</p>' +
+            '<button class="tvb-item" data-go="walkBuilder"><i>🗺️</i>Построить прогулку</button>' +
+            '<button class="tvb-item" data-go="quickWalk"><i>⚡</i>Быстрый маршрут</button>' +
+            '<button class="tvb-item" data-go="friends"><i>👋</i>Позвать друзей</button>' +
+            '<button class="tvb-item" data-go="profile"><i>🙂</i>Мой профиль</button>' +
+            '<button class="tvb-close" data-go="home">Позже, на главную</button></div>';
         document.body.appendChild(boomEl);
         boomEl.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => closeBoom(b.dataset.go)));
     }
@@ -13747,16 +13749,16 @@ setTimeout(() => document.documentElement.classList.remove("booting"), 8000);
         origin = boomFrom || { x: innerWidth / 2, y: innerHeight * 0.7 };
         boomFrom = null;
         const name = (typeof currentUser !== "undefined" && currentUser && currentUser.username) ? "@" + currentUser.username : "";
-        boomEl.querySelector(".hello").textContent = name ? `Ты с нами, ${name}!` : "Ты с нами!";
-        const bg = boomEl.querySelector(".bg"), end = reach();
+        boomEl.querySelector(".tvb-hello").textContent = name ? `Ты с нами, ${name}!` : "Ты с нами!";
+        const bg = boomEl.querySelector(".tvb-bg"), end = reach();
         bg.style.width = bg.style.height = end * 2 + "px";
         bg.style.left = origin.x - end + "px"; bg.style.top = origin.y - end + "px";
         boomEl.classList.add("open");
         buzz([40, 40, 80]);
         if (reduce) { bg.style.transform = "scale(1)"; return; }
         bg.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 700, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
-        burst(boomEl.querySelector("canvas"));
-        boomEl.querySelectorAll(".hello, .sub, .item, .close").forEach((n, i) =>
+        burst(boomEl.querySelector(".tvb-fx"));
+        boomEl.querySelectorAll(".tvb-hello, .tvb-sub, .tvb-item, .tvb-close").forEach((n, i) =>
             n.animate([{ opacity: 0, transform: "translateY(24px) scale(.96)" }, { opacity: 1, transform: "none" }],
                 { duration: 520, delay: 520 + i * 70, easing: "cubic-bezier(.34,1.25,.64,1)", fill: "both" }));
     };
@@ -13764,42 +13766,34 @@ setTimeout(() => document.documentElement.classList.remove("booting"), 8000);
         buzz(10);
         go(target);
         if (reduce) { boomEl.classList.remove("open"); return; }
-        boomEl.querySelectorAll(".hello, .sub, .item, .close").forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "both" }));
-        const bg = boomEl.querySelector(".bg");
+        boomEl.querySelectorAll(".tvb-hello, .tvb-sub, .tvb-item, .tvb-close").forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "both" }));
+        const bg = boomEl.querySelector(".tvb-bg");
         bg.animate([{ transform: "scale(1)" }, { transform: "scale(0)" }], { duration: 520, delay: 120, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" })
             .finished.then(() => boomEl.classList.remove("open"), () => boomEl.classList.remove("open"));
     }
-    function burst(cv) {
-        const ctx = cv.getContext("2d");
-        const dpr = Math.min(1.5, devicePixelRatio || 1);
-        cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const colors = ["#ffffff", "#e9dcff", "#c9a8ff", "#ffc9ec", "#b996ff", "#fff2b8"];
-        const P = [];
-        for (let i = 0; i < 60; i++) {
-            const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9;
-            P.push({ x: origin.x, y: origin.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, r: 2 + Math.random() * 4.5,
-                c: colors[i % colors.length], life: 1, decay: .010 + Math.random() * .012, sq: Math.random() < .4, rot: Math.random() * 6 });
+    // лёгкие искры: несколько точек и кольцо, двигаются только transform/opacity (плавно и на iPhone)
+    function burst(fx) {
+        fx.innerHTML = "";
+        const colors = ["#ffffff", "#e9dcff", "#c9a8ff", "#ffc9ec", "#fff2b8"];
+        const ring = document.createElement("span");
+        ring.className = "tvb-ring"; ring.style.left = origin.x + "px"; ring.style.top = origin.y + "px";
+        fx.appendChild(ring);
+        ring.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: .8 }, { transform: "translate(-50%,-50%) scale(9)", opacity: 0 }],
+            { duration: 750, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+        const N = 18;
+        for (let i = 0; i < N; i++) {
+            const s = document.createElement("span");
+            s.className = "tvb-spark";
+            s.style.left = origin.x + "px"; s.style.top = origin.y + "px"; s.style.background = colors[i % colors.length];
+            const size = 6 + Math.random() * 6; s.style.width = s.style.height = size + "px";
+            fx.appendChild(s);
+            const a = (i / N) * Math.PI * 2 + Math.random() * .3, d = 90 + Math.random() * 120;
+            const x = Math.cos(a) * d, y = Math.sin(a) * d;
+            s.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+                       { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(.4)`, opacity: 0 }],
+                { duration: 700 + Math.random() * 300, easing: "cubic-bezier(.15,.8,.3,1)", fill: "forwards" });
         }
-        const rings = [{ r: 10, a: .7, w: 3 }, { r: 0, a: .45, w: 2, d: 6 }];
-        let f = 0;
-        (function draw() {
-            ctx.clearRect(0, 0, innerWidth, innerHeight);
-            rings.forEach(g => {
-                if (g.d && f < g.d) return; g.r += 18; g.a *= .93;
-                ctx.beginPath(); ctx.arc(origin.x, origin.y, g.r, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(255,255,255,${g.a})`; ctx.lineWidth = g.w; ctx.stroke();
-            });
-            let alive = 0;
-            P.forEach(p => {
-                if (p.life <= 0) return; alive++;
-                p.vx *= .965; p.vy = p.vy * .965 + .16; p.x += p.vx; p.y += p.vy; p.life -= p.decay; p.rot += .1;
-                ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
-                if (p.sq) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }
-                else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
-            });
-            ctx.globalAlpha = 1; f++;
-            if (alive) requestAnimationFrame(draw); else ctx.clearRect(0, 0, innerWidth, innerHeight);
-        })();
+        setTimeout(() => { fx.innerHTML = ""; }, 1200);
     }
 
     // первый экран при загрузке тоже всплывает
