@@ -49,7 +49,7 @@ async function checkInitData(initData: string): Promise<number | null> {
     for (let i = 0; i < mine.length; i++) diff |= mine.charCodeAt(i) ^ hash.charCodeAt(i);
     if (diff) return null;
     const age = Date.now() / 1000 - Number(p.get("auth_date") ?? 0);
-    if (!(age >= 0 && age < 24 * 3600)) return null;          // подпись не старше суток
+    if (!(age >= 0 && age < 3600)) return null;               // подпись не старше часа
     try { return Number(JSON.parse(p.get("user") ?? "{}").id) || null; } catch { return null; }
 }
 

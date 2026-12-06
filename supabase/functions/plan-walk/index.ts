@@ -14,11 +14,20 @@
 //   RU_CA         — (необязательно) корневой сертификат Минцифры, текст .crt
 // =============================================================
 
+// сайт и apk открывают https://marydrozd.github.io/…, поэтому другим сайтам доступ не нужен
+const ORIGIN = Deno.env.get("ALLOWED_ORIGIN") ?? "https://marydrozd.github.io";
 const CORS = {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": ORIGIN,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
 };
+
+// пользователю — короткий код, подробности — в логи функции (расшифровка кодов у владельца)
+function fail(errors: string[], code: string, detail: unknown) {
+    console.log(code, String((detail as Error)?.message ?? detail));
+    if (!errors.includes(code)) errors.push(code);
+}
 const UA = "TochkaVstrechi/1.0 (school project; tochka.vashei.vstrechi@gmail.com)";
 
 type Place = {
@@ -265,7 +274,7 @@ const SYSTEM_PROMPT = `Ты — помощник сервиса «ТочкаВс
 
 Правила:
 1. Сколько остановок: 30 мин — 1–2; 1 ч — 2–3; 2 ч — 3–4; 3 ч — 4–5; 4+ ч — 5–6.
-2. Первая остановка — не дальше 1,5 км от старта, следующие — недалеко друг от друга, без возвратов назад.
+2. Первая остановка — не дальше 1,5 км от старта, каждая следующая — не дальше 1,5 км от предыдущей, без возвратов назад.
 3. Бюджет: если он больше 0 — обязательно включи места, где его можно потратить (кафе, ресторан, музей, событие, ТЦ). Бюджет 0 — только бесплатные места.
 4. Мероприятия: yes — ровно одно событие (тип event); maybe — событие только если оно рядом; no — без событий.
 5. Еда: не больше одного места с едой, лучше в середине прогулки.
@@ -368,18 +377,18 @@ async function checkAccess(req: Request): Promise<Response | null> {
     const deny = (status: number, error: string) =>
         new Response(JSON.stringify({ error }), { status, headers: { ...CORS, "Content-Type": "application/json" } });
     if (!url || !anon || !service) return null;          // локальный запуск без Supabase — не проверяем
-    if (!jwt) return deny(401, "нужно войти");
+    if (!jwt) return deny(401, "PW-401");
     // кто это? (проверяет сам Supabase по токену входа)
     const who = await fetch(url + "/auth/v1/user", { headers: { apikey: anon, Authorization: "Bearer " + jwt } });
-    if (!who.ok) return deny(401, "нужно войти");
+    if (!who.ok) return deny(401, "PW-401");
     const user = await who.json();
-    if (!user || !user.id) return deny(401, "нужно войти");
+    if (!user || !user.id) return deny(401, "PW-401");
     const rest = { apikey: service, Authorization: "Bearer " + service, "Content-Type": "application/json" };
     const since = new Date(Date.now() - 3600_000).toISOString();
     const cnt = await fetch(url + "/rest/v1/plan_walk_calls?select=at&user_id=eq." + user.id + "&at=gt." + since,
         { method: "HEAD", headers: { ...rest, Prefer: "count=exact" } });
     const total = Number((cnt.headers.get("content-range") || "").split("/")[1] || 0);
-    if (total >= LIMIT_PER_HOUR) return deny(429, "слишком много подборов, попробуй через час");
+    if (total >= LIMIT_PER_HOUR) return deny(429, "PW-429");
     await fetch(url + "/rest/v1/plan_walk_calls", { method: "POST", headers: rest, body: JSON.stringify({ user_id: user.id }) });
     return null;
 }
@@ -396,19 +405,36 @@ Deno.serve(async (req: Request) => {
         const params = body.params || {};
         const minutes = Number(params.time) || 60;
         const r = Math.min(Math.max(Number(body.radiusKm) || 1.5, 0.8), 3.5);
-        if (!Array.isArray(start)) throw new Error("нет точки старта");
+        if (!Array.isArray(start) || start.length !== 2 || !start.every((x: unknown) => typeof x === "number" && isFinite(x))) {
+            return new Response(JSON.stringify({ places: [], ai: null, errors: ["PW-400"] }), {
+                headers: { ...CORS, "Content-Type": "application/json" },
+            });
+        }
+        // места, которые прислал браузер: не больше 300, только рядом со стартом, без переносов строк в названии
+        const extra: Place[] = Array.isArray(body.extra) ? body.extra.slice(0, 300).filter((p: any) =>
+            typeof p?.name === "string" && p.name.length > 0 && p.name.length <= 80 &&
+            Array.isArray(p.at) && p.at.length === 2 && p.at.every((x: unknown) => typeof x === "number" && isFinite(x)) &&
+            km(start, p.at) < 10
+        ).map((p: any) => ({
+            ...p,
+            name: p.name.replace(/[\n\r|]/g, " ").trim(),
+            tags: Array.isArray(p.tags) ? p.tags.slice(0, 10).map(String) : [],
+        })) : [];
 
         // 1. собираем места из трёх источников параллельно
         const settle = async (label: string, p: Promise<Place[]>) => {
             try { return await withTimeout(p, 15_000, label); }
-            catch (e) { errors.push(label + ": " + (e as Error).message); return []; }
+            catch (e) {
+                fail(errors, ({ "data.mos.ru": "PW-S1", kudago: "PW-S2", osm: "PW-S3" } as Record<string, string>)[label] ?? "PW-S0", e);
+                return [];
+            }
         };
         const [mos, kudago, osm] = await Promise.all([
             settle("data.mos.ru", fromMos(start, r)),
             settle("kudago", fromKudaGo(start, r, minutes, params.events !== "no")),
             // браузер уже прислал места из OpenStreetMap — тогда сами не ищем
-            Array.isArray(body.extra) && body.extra.length
-                ? Promise.resolve(body.extra as Place[])
+            extra.length
+                ? Promise.resolve(extra)
                 : settle("osm", fromOSM(start, r)),
         ]);
 
@@ -466,9 +492,8 @@ ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} к�
                     ai = await askGigaChat(userText, "GigaChat-2-Pro", 20_000);
                 } catch (e1) {
                     // Pro занят или долго думает — пробуем быструю модель
-                    errors.push("gigachat: " + (e1 as Error).message + " → пробуем Lite");
+                    console.log("PW-A1", (e1 as Error).message);
                     ai = await askGigaChat(userText, "GigaChat-2", 15_000);
-                    errors.pop();   // Lite справился — ошибку не показываем
                 }
                 // оставляем только настоящие id из списка
                 const ids = new Set(cands.map(c => c.p.id));
@@ -483,8 +508,27 @@ ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} к�
                     if (k === "church") return ++churches <= 1;
                     return true;
                 });
+                // добор: если модель дала слишком мало остановок — ближайшие места для прогулки (парки, пруды, пешеходные улицы)
+                const MIN_STOPS: Record<number, number> = { 30: 1, 60: 2, 120: 3, 180: 4, 240: 5 };
+                const need = MIN_STOPS[minutes] ?? 2;
+                const WALKY = new Set(["park", "water", "walkstreet", "viewpoint", "historic", "attraction"]);
+                const chosen = new Set(ai.stops.map((s: any) => s.id));
+                const byId = new Map(cands.map(c => [c.p.id, c.p]));
+                const freeOnly = params.budget === 0 || params.budget === "0";
+                while (ai.stops.length < need) {
+                    const lastStop = ai.stops.length ? byId.get(ai.stops[ai.stops.length - 1].id) : null;
+                    const last = lastStop ? lastStop.at : start;
+                    const next = cands
+                        .map(c => c.p)
+                        .filter(p => !chosen.has(p.id) && WALKY.has(p.kind) && (!freeOnly || p.cost === 0) && km(last, p.at) <= 1.5)
+                        .sort((a, b) => km(last, a.at) - km(last, b.at))[0];
+                    if (!next) break;                       // подходящих мест рядом нет — оставляем как есть
+                    chosen.add(next.id);
+                    ai.stops.push({ id: next.id, why: next.note });
+                }
             } catch (e) {
-                errors.push("gigachat: " + (e as Error).message);
+                const m = (e as Error).message || "";
+                fail(errors, /timeout/.test(m) ? "PW-A4" : /не JSON/.test(m) ? "PW-A3" : "PW-A2", e);
                 ai = null;
             }
         }
@@ -493,7 +537,8 @@ ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} к�
             headers: { ...CORS, "Content-Type": "application/json" },
         });
     } catch (e) {
-        return new Response(JSON.stringify({ places: [], ai: null, errors: [...errors, (e as Error).message] }), {
+        fail(errors, "PW-500", e);
+        return new Response(JSON.stringify({ places: [], ai: null, errors }), {
             status: 200, headers: { ...CORS, "Content-Type": "application/json" },
         });
     }
