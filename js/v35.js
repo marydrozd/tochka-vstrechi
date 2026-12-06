@@ -5,7 +5,9 @@
     const root = document.documentElement;
 
     /* ---------- самообновление: если на GitHub уже новая версия, а телефон показал старую из кэша ---------- */
-    const TV_VERSION = 'v35.3';
+    // v36: версия записана в index.html (meta tv-version) — меняй её и ?v= при каждом релизе
+    const verMeta = document.querySelector('meta[name="tv-version"]');
+    const TV_VERSION = verMeta ? verMeta.content : '';
     try {
         fetch(location.pathname + "?vcheck=" + Date.now(), { cache: "no-store" })
             .then(r => r.ok ? r.text() : "")
@@ -18,6 +20,10 @@
                 location.reload();
             }).catch(() => {});
     } catch (e) {}
+    // v36: офлайн-режим (sw.js)
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const EASE = "cubic-bezier(.22,.9,.28,1)";
     const SPRING = "cubic-bezier(.34,1.2,.64,1)";
@@ -49,12 +55,13 @@
 
     /* ---------- тема ---------- */
     const sysDark = matchMedia("(prefers-color-scheme: dark)");
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const metaThemes = document.querySelectorAll('meta[name="theme-color"]');
     function themeChoice() { const t = ls.get("tv_theme"); return t === "dark" || t === "light" ? t : "auto"; }
     function resolved(choice) { return choice === "auto" ? (sysDark.matches ? "dark" : "light") : choice; }
     function paint() {
         root.dataset.theme = resolved(themeChoice());
-        if (metaTheme) metaTheme.setAttribute("content", root.dataset.theme === "dark" ? "#110e1c" : "#f9f9fb");
+        metaThemes.forEach(m => m.setAttribute("content", root.dataset.theme === "dark" ? "#110e1c" : "#f9f9fb"));
+        if (typeof tgPaint === "function") tgPaint();
         document.querySelectorAll(".theme-seg button").forEach(b => b.classList.toggle("on", b.dataset.t === themeChoice()));
     }
     function setTheme(choice, fromEl) {

@@ -162,6 +162,44 @@ function enterApp(user) {
     applyBgSymbols(user.bg_symbols);
     loadFriends(true).catch(() => {});
     renderInvites().catch(() => {});
+    checkConsent().catch(() => {});
+}
+
+/* ---------- v36: повторное согласие (новая редакция документов или согласия не было) ---------- */
+async function checkConsent() {
+    if (auth !== cloud || !currentUser || !sb) return;
+    const { data, error } = await sb.from("consents")
+        .select("version").eq("user_id", currentUser.id)
+        .order("at", { ascending: false }).limit(1);
+    if (error) return;                                   // таблицы нет или сеть упала — не мешаем
+    if (data.length && data[0].version === LEGAL_VERSION) return;
+    document.getElementById("reconsentLead").textContent = data.length
+        ? "Мы обновили политику и согласие. Прочитай, что изменилось, и подтверди, чтобы продолжить."
+        : "Подтверди согласие на обработку данных — без него сервисом пользоваться нельзя.";
+    document.getElementById("reconsentPD").checked = false;
+    document.getElementById("reconsentAge").checked = false;
+    hideMsg("reconsentMsg");
+    document.getElementById("reconsent").hidden = false;
+}
+
+async function acceptReconsent() {
+    const pd = document.getElementById("reconsentPD").checked;
+    const age = document.getElementById("reconsentAge").checked;
+    if (!pd || !age) return showMsg("reconsentMsg", "Отметь обе галочки");
+    setLoading("reconsentOk", true);
+    const { error } = await sb.from("consents")
+        .insert({ user_id: currentUser.id, version: LEGAL_VERSION, age14: true, source: "reconsent" });
+    setLoading("reconsentOk", false);
+    if (error) return showMsg("reconsentMsg", humanError(error));
+    sb.auth.updateUser({ data: { consent: { version: LEGAL_VERSION, at: new Date().toISOString(), consentPD: true, age14: true } } })
+        .catch(() => {});                                // копия для старого кода, не обязательна
+    document.getElementById("reconsent").hidden = true;
+}
+
+function declineReconsent() {
+    document.getElementById("reconsent").hidden = true;
+    go("profile");
+    openDeleteAccount();
 }
 
 async function logout() {

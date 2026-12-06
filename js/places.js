@@ -95,7 +95,7 @@ function loadYmaps() {
     if (!ymapsPromise) {
         ymapsPromise = loadScript("https://api-maps.yandex.ru/2.1/?apikey=" + YANDEX_KEY + "&lang=ru_RU")
             .then(() => new Promise(res => window.ymaps.ready(() => res(window.ymaps))))
-            .catch(err => { ymapsPromise = null; throw err; });
+            .catch(err => { ymapsPromise = null; reportError("CL-MAP", err && (err.message || err.type || "load")); throw err; });
     }
     return ymapsPromise;
 }
@@ -268,23 +268,10 @@ async function fetchNearbyPlaces(start, radiusKm) {
         }
     };
 
-    // запасной способ без CORS: JSONP через <script>
-    const askJsonp = url => new Promise((resolve, reject) => {
-        const cb = "tvOsm" + Math.random().toString(36).slice(2);
-        const el = document.createElement("script");
-        const done = () => { clearTimeout(timer); delete window[cb]; el.remove(); };
-        const timer = setTimeout(() => { done(); reject(new Error("timeout")); }, 30000);
-        window[cb] = data => { done(); data && Array.isArray(data.elements) ? resolve(data) : reject(new Error("empty")); };
-        el.onerror = () => { done(); reject(new Error("script error")); };
-        el.src = url + "?data=" + encodeURIComponent(q) + "&jsonp=" + cb;
-        document.head.appendChild(el);
-    });
-
     const tries = [];
     OVERPASS_URLS.forEach(url => {
         const host = new URL(url).host;
         tries.push(ask(url).catch(e => { osmErrors.push(host + ": " + (e.name === "AbortError" ? "timeout" : e.message)); throw e; }));
-        tries.push(askJsonp(url).catch(e => { osmErrors.push(host + " (jsonp): " + e.message); throw e; }));
     });
 
     osmErrors.length = 0;
@@ -399,20 +386,10 @@ async function fetchBigRoads(start, radiusKm) {
             clearTimeout(timer);
         }
     };
-    const askJsonp = url => new Promise((resolve, reject) => {
-        const cb = "tvRoads" + Math.random().toString(36).slice(2);
-        const el = document.createElement("script");
-        const done = () => { clearTimeout(timer); delete window[cb]; el.remove(); };
-        const timer = setTimeout(() => { done(); reject(new Error("timeout")); }, 20000);
-        window[cb] = data => { done(); data && Array.isArray(data.elements) ? resolve(data) : reject(new Error("empty")); };
-        el.onerror = () => { done(); reject(new Error("script error")); };
-        el.src = url + "?data=" + encodeURIComponent(q) + "&jsonp=" + cb;
-        document.head.appendChild(el);
-    });
 
     let json;
     try {
-        json = await Promise.any(OVERPASS_URLS.flatMap(url => [askFetch(url), askJsonp(url)]));
+        json = await Promise.any(OVERPASS_URLS.map(askFetch));
     } catch (e) {
         console.warn("Не получили шоссе из OpenStreetMap — фильтруем только по МКАДу");
         return null;
@@ -441,7 +418,7 @@ function areaRules(walk, start) {
     const nearMkad = kmToMkad(start) < 4;
     return {
         inside,
-        // за МКАДом гуляем рядом: 1–1,5 км от старта
+        // за МКАДом гуляем рядом: 1–1,5 км от старта
         capKm: inside ? Infinity : clamp(walkRadiusKm(walk), 1, 1.5),
         // дороги нужны за МКАДом и у самого МКАДа
         needRoads: !inside || nearMkad
@@ -487,26 +464,26 @@ function stopInfo(pl, alloc) {
         const spend = roundRub(clamp(a || 350, 300, 900));
         // кофейня — короткая остановка: взять кофе и идти дальше
         const what = spend <= 400 ? "Взять кофе с собой" : spend <= 650 ? "Кофе и что-нибудь перекусить" : "Обед в кафе";
-        return { dwell: spend <= 400 ? 10 : spend <= 650 ? 15 : 30, spend, todo: what + " ≈ " + spend + " ₽" };
+        return { dwell: spend <= 400 ? 10 : spend <= 650 ? 15 : 30, spend, todo: what + " · до " + spend + " ₽" };
     }
     if (k === "fast_food") {
         const spend = roundRub(clamp(a || 400, 300, 700));
-        return { dwell: 15, spend, todo: (spend <= 450 ? "Перекус" : "Сытный обед") + " ≈ " + spend + " ₽" };
+        return { dwell: 15, spend, todo: (spend <= 450 ? "Перекус" : "Сытный обед") + " · до " + spend + " ₽" };
     }
     if (k === "restaurant") {
         const spend = roundRub(clamp(a || 1200, 900, 3000));
-        return { dwell: 50, spend, todo: "Поесть в ресторане ≈ " + spend + " ₽" };
+        return { dwell: 50, spend, todo: "Поесть в ресторане · до " + spend + " ₽" };
     }
     if (k === "mall") {
         const spend = a >= 300 ? roundRub(clamp(a, 300, 3000)) : 0;
-        return { dwell: 30, spend, todo: spend ? "Шопинг и сувениры ≈ " + spend + " ₽" : "Погреться и заглянуть в магазины" };
+        return { dwell: 30, spend, todo: spend ? "Погулять по магазинам · можно ничего не тратить, сувениры до " + spend + " ₽" : "Погреться и заглянуть в магазины" };
     }
-    if (k === "cinema") return { dwell: 120, spend: 500, todo: "Билет в кино ≈ 500 ₽" };
+    if (k === "cinema") return { dwell: 120, spend: 500, todo: "Билет в кино ≈ 500 ₽" };
     if (k === "event") return pl.cost > 0
-        ? { dwell: 60, spend: pl.cost, todo: "Билет ≈ " + pl.cost + " ₽" }
+        ? { dwell: 60, spend: pl.cost, todo: "Билет ≈ " + pl.cost + " ₽" }
         : { dwell: 60, spend: 0, todo: "Вход свободный" };
     if (k === "museum" || (t.includes("museums") && pl.cost > 0))
-        return { dwell: 45, spend: pl.cost || 400, todo: "Билет ≈ " + (pl.cost || 400) + " ₽" };
+        return { dwell: 45, spend: pl.cost || 400, todo: "Билет ≈ " + (pl.cost || 400) + " ₽" };
     if (k === "theatre") return { dwell: 10, spend: 0, todo: "Посмотреть афишу" };
     if (k === "gallery") return { dwell: 30, spend: 0, todo: "Заглянуть на выставку" };
     if (k === "library") return { dwell: 20, spend: 0, todo: "Посидеть с книгой" };
@@ -514,7 +491,7 @@ function stopInfo(pl, alloc) {
     if (k === "walkstreet") return { dwell: 10, spend: 0, todo: "Прогуляться по улице" };
     if (k === "park" || t.includes("nature")) return { dwell: 20, spend: 0, todo: "Погулять по аллеям, отдохнуть на лавочке" };
     if (k === "artwork" || k === "viewpoint") return { dwell: 5, spend: 0, todo: "Сделать фото" };
-    if (pl.cost > 0) return { dwell: 30, spend: pl.cost, todo: "Вход ≈ " + pl.cost + " ₽" };
+    if (pl.cost > 0) return { dwell: 30, spend: pl.cost, todo: "Вход ≈ " + pl.cost + " ₽" };
     return { dwell: 10, spend: 0, todo: "" };
 }
 
@@ -670,7 +647,7 @@ function pickStops(walk, start, pool, relaxed) {
 function fmtMinutes(m) {
     m = Math.max(5, Math.round(m / 5) * 5);
     const h = Math.floor(m / 60), r = m % 60;
-    return h ? (h + " ч" + (r ? " " + r + " мин" : "")) : (r + " мин");
+    return h ? (h + " ч" + (r ? " " + r + " мин" : "")) : (r + " мин");
 }
 
 // плашки под картой: время целиком, расстояние, деньги
@@ -680,10 +657,10 @@ function routeStats(stops, walkMin, distanceText) {
     out.push("≈ " + fmtMinutes(walkMin + plan.dwell) + " вместе с остановками");
     if (distanceText) out.push("пешком " + distanceText);
     out.push(stops.length + " " + plural(stops.length, "остановка", "остановки", "остановок"));
-    if (plan.trip) out.push("проезд " + plan.trip.fare + " ₽" + (plan.trip.rides > 1 ? " за " + plan.trip.rides + " " + plural(plan.trip.rides, "поездку", "поездки", "поездок") : ""));
+    if (plan.trip) out.push("проезд " + plan.trip.fare + " ₽" + (plan.trip.rides > 1 ? " за " + plan.trip.rides + " " + plural(plan.trip.rides, "поездку", "поездки", "поездок") : ""));
     const total = plan.spent + (plan.trip ? plan.trip.fare : 0);
     if (plan.spent > 0) {
-        out.push("≈ " + total + " ₽" + (typeof plan.budget === "number" && isFinite(plan.budget) ? " из " + plan.budget + " ₽" : "") + (plan.trip ? " вместе с проездом" : ""));
+        out.push("до " + total + " ₽" + (typeof plan.budget === "number" && isFinite(plan.budget) ? " (бюджет " + plan.budget + " ₽)" : "") + (plan.trip ? " вместе с проездом" : ""));
     } else if (plan.budget === 0 && !plan.trip) {
         out.push("бесплатно");
     }
@@ -732,7 +709,7 @@ function renderStops(startName, stops, trip, legs) {
             if (dwell) {
                 const t = document.createElement("span");
                 t.className = "stop-time";
-                t.textContent = "≈ " + dwell + " мин здесь";
+                t.textContent = "≈ " + dwell + " мин здесь";
                 badges.appendChild(t);
             }
             if (todo) {
@@ -755,7 +732,7 @@ function renderStops(startName, stops, trip, legs) {
     if (legs && legs.length > 1) return renderLegs(ol, add, stops, legs);
     // едем на метро: старт остаётся твоим, а гулять начинаем от станции
     if (trip) {
-        add("м. " + trip.station, "Едем на метро ≈ " + trip.minutes + " мин · " + FARE.metro + " ₽, отсюда начинаем гулять", "start");
+        add("м. " + trip.station, "Едем на метро ≈ " + trip.minutes + " мин · " + FARE.metro + " ₽, отсюда начинаем гулять", "start");
         if (trip.from) {
             const how = document.createElement("div");
             how.className = "trip-how";
@@ -833,8 +810,8 @@ function renderLegs(ol, add, stops, legs) {
         ol.appendChild(head);
 
         const note = i === 0
-            ? "Едем на метро ≈ " + leg.minutes + " мин · " + FARE.metro + " ₽, отсюда начинаем гулять"
-            : "Переезд на метро ≈ " + leg.minutes + " мин · " + FARE.metro + " ₽";
+            ? "Едем на метро ≈ " + leg.minutes + " мин · " + FARE.metro + " ₽, отсюда начинаем гулять"
+            : "Переезд на метро ≈ " + leg.minutes + " мин · " + FARE.metro + " ₽";
         add("м. " + leg.station, note, "start");
         if (leg.from) {
             ol.lastElementChild.appendChild(tripHowBox(leg.from, leg.at, "tripHowSteps" + i,
@@ -877,7 +854,7 @@ async function askServer(walk, start, osmPlaces) {
     try {
         const { data, error } = await Promise.race([call, timeout]);
         if (error) throw error;
-        if (data && data.errors && data.errors.length) console.warn("plan-walk:", data.errors);
+        if (data && data.errors && data.errors.length) { console.warn("plan-walk:", data.errors); reportError("CL-PW", data.errors.join(",")); }
         return data;
     } catch (e) {
         console.warn("Серверная функция не ответила:", e);

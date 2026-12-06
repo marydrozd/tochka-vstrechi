@@ -245,6 +245,10 @@ const demo = {
 
     async addWalk(walk) {
         const list = await this.listWalks();
+        if (walk.key) {
+            const have = list.find(w => w.key === walk.key);
+            if (have) return have;
+        }
         const item = {
             ...walk,
             id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
@@ -253,6 +257,14 @@ const demo = {
         list.unshift(item);
         store.set(this.walksKey(), list);
         return item;
+    },
+
+    async shareWalk() { throw new Error("В демо-режиме ссылки не работают"); },
+    async unshareWalk() {},
+    async setWalkPath(id, path) {
+        const list = await this.listWalks();
+        const w = list.find(x => x.id === id);
+        if (w && w.params && w.params.route) { w.params.route.path = path; store.set(this.walksKey(), list); }
     },
 
     async findFriend(username) {

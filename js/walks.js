@@ -166,7 +166,7 @@ function drawShareCard(walk) {
     const stats = [
         [km ? km.toFixed(1).replace(".", ",") : "—", "км пешком"],
         [minutes ? fmtMinutes(minutes) : "—", "гуляли"],
-        [spent ? spent + " ₽" : "0 ₽", "потрачено"]
+        [spent ? spent + " ₽" : "0 ₽", "потрачено"]
     ];
     const bw = (W - 180 - 40) / 3;
     stats.forEach(([big, small], i) => {
@@ -230,7 +230,7 @@ async function shareWalk() {
 }
 
 function finishWalk() {
-    stopNav();
+    stopNav(true);
     if (!currentRouteWalk) return;
     if (currentRouteWalk.draft) {
         alertSoft("Прогулка ещё сохраняется — подожди пару секунд и нажми снова.");
@@ -351,13 +351,13 @@ async function submitFeedback() {
 
 
 /* =============================================================
-   ВАШИ МАРШРУТЫ
+   МОИ МАРШРУТЫ
    ============================================================= */
 async function updateWalksCount() {
     const badge = document.getElementById("walksCount");
     if (!badge) return;
     try {
-        const list = await auth.listWalks();
+        const list = (await auth.listWalks()).filter(w => w.params && w.params.route);
         badge.textContent = list.length;
         badge.hidden = list.length === 0;
     } catch (e) {
@@ -489,3 +489,51 @@ async function renderWalks() {
 
 // станции метро Москвы (координаты примерные) — чтобы понять, откуда едет друг,
 // и чтобы в приглашении была станция, а не адрес
+
+
+/* =============================================================
+   v36: ССЫЛКА НА ПРОГУЛКУ (открывается без аккаунта, без точки старта и ника)
+   ============================================================= */
+async function shareLink() {
+    const walk = currentRouteWalk;
+    if (!walk || walk.draft || !walk.id) return alertSoft("Маршрут ещё сохраняется — подожди пару секунд.");
+    let token;
+    try { token = await auth.shareWalk(walk.id); } catch (err) { return alertSoft(humanError(err)); }
+    walk.share_token = token;
+    document.getElementById("unshareLinkBtn").hidden = false;
+    const url = location.origin + location.pathname + "?walk=" + token;
+    if (navigator.share) { navigator.share({ title: walk.title || "Прогулка", url }).catch(() => {}); return; }
+    try { await navigator.clipboard.writeText(url); toast("Ссылка скопирована ✓"); }
+    catch (e) { prompt("Скопируй ссылку", url); }
+}
+
+async function unshareLink() {
+    const walk = currentRouteWalk;
+    if (!walk || !walk.id) return;
+    try { await auth.unshareWalk(walk.id); } catch (err) { return alertSoft(humanError(err)); }
+    walk.share_token = null;
+    document.getElementById("unshareLinkBtn").hidden = true;
+    toast("Ссылка больше не работает");
+}
+
+async function openSharedWalk(token) {
+    if (!/^[0-9a-f]{24}$/.test(token || "") || !sb) return false;
+    const { data, error } = await sb.rpc("shared_walk", { p_token: token });
+    const w = Array.isArray(data) ? data[0] : data;
+    if (error || !w) { toast("Ссылка устарела или прогулку удалили"); return false; }
+    document.getElementById("swTitle").textContent = w.title || "Прогулка";
+    document.getElementById("swMeta").textContent = w.plan && w.plan.minutes ? "≈ " + fmtMinutes(w.plan.minutes) + " вместе с остановками" : "";
+    const ol = document.getElementById("swStops");
+    ol.textContent = "";
+    (w.stops || []).forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s.name + (s.todo ? " — " + s.todo : "");
+        ol.appendChild(li);
+    });
+    const pts = (w.stops || []).filter(s => Array.isArray(s.at));
+    const ya = document.getElementById("swYa");
+    ya.hidden = !pts.length;
+    ya.href = "https://yandex.ru/maps/?mode=routes&rtt=pd&rtext=" + pts.map(s => s.at[0] + "," + s.at[1]).join("~");
+    go("sharedWalk");
+    return true;
+}

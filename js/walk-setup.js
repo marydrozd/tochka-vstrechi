@@ -1,6 +1,6 @@
-const TIME_LABELS = { 30: "30 мин", 60: "1 ч", 120: "2 ч", 180: "3 ч", 240: "4+ ч" };
-const TRAVEL_LABELS = { no: "гуляем рядом", "20": "на метро до 20 мин", any: "на метро хоть куда" };
-const BUDGET_LABELS = { "0": "0 ₽", "500": "до 500 ₽", "1500": "до 1500 ₽", "3000": "до 3000 ₽", any: "бюджет неважен" };
+const TIME_LABELS = { 30: "30 мин", 60: "1 ч", 120: "2 ч", 180: "3 ч", 240: "4+ ч" };
+const TRAVEL_LABELS = { no: "гуляем рядом", "20": "на метро до 20 мин", any: "на метро хоть куда" };
+const BUDGET_LABELS = { "0": "0 ₽", "500": "до 500 ₽", "1500": "до 1500 ₽", "3000": "до 3000 ₽", any: "бюджет неважен" };
 const GOAL_LABELS = {
     walk: "походить", sit: "посидеть", eat: "поесть",
     shop: "что-нибудь купить", see: "интересные места", fun: "развлечься"
@@ -650,7 +650,7 @@ async function saveWalk(kind, title, params, btnId, msgId) {
     setLoading(btnId, true, "Сохраняем…");
     try {
         // сохраняем после того, как маршрут построится (вместе с ним)
-        openRoute({ draft: true, kind, title, params, created_at: new Date().toISOString() });
+        openRoute({ draft: true, kind, title, params, key: newWalkKey(), created_at: new Date().toISOString() });
     } catch (err) {
         showMsg(msgId, humanError(err));
     } finally {
@@ -702,3 +702,9 @@ function renderTags(container, tags) {
    ============================================================= */
 // Ключ Яндекс Карт (JavaScript API и HTTP Геокодер).
 // Его можно хранить в открытом коде — он защищён ограничением по сайту.
+
+
+// v36: ключ прогулки — двойное нажатие или повторное сохранение не создадут вторую
+function newWalkKey() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "k" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+}

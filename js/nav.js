@@ -19,7 +19,9 @@ function toggleNav() {
     navFirstFix = true;
     document.querySelectorAll("#routeStops li.done").forEach(li => li.classList.remove("done"));
     info.textContent = "Определяем, где ты…";
-    document.getElementById("navBtn").textContent = "Закончить";
+    // v36: после «Начать» остаётся только «Завершить» (выход из навигации — через него)
+    document.getElementById("navBtn").hidden = true;
+    document.getElementById("finishBtn").hidden = false;
     navWatch = navigator.geolocation.watchPosition(onNavPosition, () => {
         info.textContent = "Не получилось узнать местоположение — разреши доступ к геопозиции в браузере.";
         stopNav(true);
@@ -31,8 +33,6 @@ function stopNav(keepText) {
     navWatch = null;
     if (navMark && routeMap) routeMap.geoObjects.remove(navMark);
     navMark = null;
-    const btn = document.getElementById("navBtn");
-    if (btn) btn.textContent = "Начать прогулку";
     const info = document.getElementById("navInfo");
     if (info && !keepText && navStops.length) info.textContent = "Включи, когда выйдешь на прогулку: покажем, где ты и куда идти дальше.";
 }
@@ -62,7 +62,7 @@ function onNavPosition(pos) {
     }
     const next = navStops[navNext];
     const m = Math.round(kmBetween(at, next.at) * 1000);
-    const dist = m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " км" : m + " м";
+    const dist = m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " км" : m + " м";
     let turn = "";
     if (navSteps.length) {
         // пропускаем повороты, мимо которых уже прошли (ближе 25 м)
@@ -226,3 +226,13 @@ function plural(n, one, few, many) {
 /* =============================================================
    ЗАВЕРШИТЬ ПРОГУЛКУ И ОЦЕНИТЬ
    ============================================================= */
+
+
+// v36: при открытии маршрута — снова только «Начать прогулку»
+function resetNavButtons() {
+    const nb = document.getElementById("navBtn"), fb = document.getElementById("finishBtn");
+    if (nb) nb.hidden = false;
+    if (fb) fb.hidden = true;
+    const un = document.getElementById("unshareLinkBtn");
+    if (un) un.hidden = !(currentRouteWalk && currentRouteWalk.share_token);
+}

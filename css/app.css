@@ -3323,3 +3323,20 @@ a.route-ya{flex-direction:column;gap:2px;text-align:center;font-weight:700}
 a.route-ya small{display:block;font-size:12.5px;font-weight:500;opacity:.85}
 
 @media (max-width: 600px){ .drawer-foot .drawer-clock{ text-transform:none; letter-spacing:0; font-size:15px; font-weight:700 } }
+
+/* ---------- v36 ---------- */
+.tv-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px;
+            background: rgba(10, 8, 20, .55); }
+.tv-modal[hidden] { display: none; }
+.tv-modal-card { width: min(440px, 100%); max-height: 90vh; overflow: auto; padding: 24px;
+                 border-radius: 24px; background: #fff; display: grid; gap: 12px; }
+.tv-modal-card h2 { margin: 0; }
+.tv-modal-card p { margin: 0; }
+.tv-modal-card .consent-row { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.35; }
+.tv-modal-card .consent-row input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: #6a35d2; }
+html[data-theme="dark"] .tv-modal-card { background: #1c1830; color: #ece9f6; }
+.map-credit { margin: 6px 2px 0; font-size: 12px; color: #8a86a0; }
+.shared-stops li { margin: 6px 0; }
+.tv-modal-card a { color: #6a35d2; }
+html[data-theme="dark"] .tv-modal-card a { color: #b99cff; }
+#swYa { text-decoration: none; text-align: center; }

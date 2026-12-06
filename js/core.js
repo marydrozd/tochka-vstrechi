@@ -700,3 +700,24 @@ let sb = null;              // клиент Supabase
 const isConfigured = SUPABASE_URL.trim() !== "" && SUPABASE_KEY.trim() !== "";
 
 
+
+
+/* =============================================================
+   v36: ОШИБКИ С САЙТА → таблица client_errors (коды в ERROR_CODES.md у владельца)
+   ============================================================= */
+let errSent = 0;
+function reportError(code, msg) {
+    if (!sb || errSent >= 5) return;                     // не больше 5 записей за сеанс
+    errSent++;
+    try {
+        sb.rpc("log_client_error", {
+            p_code: code,
+            p_message: String(msg || "").slice(0, 300),
+            p_path: (currentScreen || "") + (location.search.includes("tg=1") ? " tg" : "")
+        }).then(() => {}, () => {});
+    } catch (e) { /* не мешаем */ }
+}
+window.addEventListener("error", e =>
+    reportError("CL-JS", (e.message || "") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno));
+window.addEventListener("unhandledrejection", e =>
+    reportError("CL-PR", e.reason && (e.reason.message || e.reason)));

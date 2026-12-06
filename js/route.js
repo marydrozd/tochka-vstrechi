@@ -89,10 +89,10 @@ async function fillTripHow(ymaps, trip, boxId) {
         const st = await nearestMetro(trip.from);
         if (st) {
             const walkMin = Math.max(1, Math.round(st.km * 1.3 / 4.5 * 60));
-            steps.push("Пешком до м. " + st.name + " · ≈ " + walkMin + " мин");
+            steps.push("Пешком до м. " + st.name + " · ≈ " + walkMin + " мин");
             yaNote = "Яндекс Карты сейчас не отвечают, поэтому показали ближайшую станцию.";
             if (st.name.toLowerCase() !== String(trip.station).toLowerCase()) {
-                steps.push("Едь до «" + trip.station + "» · ≈ " + trip.minutes + " мин. Ветку и сторону покажут Яндекс Карты по ссылке ниже");
+                steps.push("Едь до «" + trip.station + "» · ≈ " + trip.minutes + " мин. Ветку и сторону покажут Яндекс Карты по ссылке ниже");
             }
         }
     }
@@ -259,7 +259,7 @@ function pickTrips(walk, from, count) {
     return chain;
 }
 
-// бюджет на месте = выбранный бюджет минус проезд (75 ₽ за каждую поездку, обратную дорогу не считаем)
+// бюджет на месте = выбранный бюджет минус проезд (75 ₽ за каждую поездку, обратную дорогу не считаем)
 function budgetAfterFare(budget, fare) {
     if (budget === "any" || budget === undefined || budget === null) return budget;
     return String(Math.max(0, Number(budget) - fare));
@@ -496,7 +496,7 @@ function fitTime(walk, start, stops) {
 async function persistWalk(walk, route) {
     if (!walk.draft) return walk;
     const params = route ? { ...walk.params, route } : walk.params;
-    const saved = await auth.addWalk({ kind: walk.kind, title: walk.title, params });
+    const saved = await auth.addWalk({ kind: walk.kind, title: walk.title, params, key: walk.key });
     updateWalksCount();
     return saved;
 }
@@ -507,6 +507,86 @@ function saveDraftPlain(walk) {
     persistWalk(walk, null)
         .then(saved => { if (currentRouteWalk === walk) currentRouteWalk = saved; })
         .catch(err => console.warn("не сохранили прогулку", err));
+}
+
+/* ---------- v36: линия пути → шоссе (RT-ROAD) и миниатюра ---------- */
+// метры между точками на небольших расстояниях
+function metersBetween(a, b) {
+    const k = Math.cos((a[0] + b[0]) / 2 * Math.PI / 180);
+    return Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * k);
+}
+// расстояние от точки до отрезка, в метрах
+function metersToSegment(p, a, b) {
+    const k = Math.cos(p[0] * Math.PI / 180);
+    const ax = (a[1] - p[1]) * 111320 * k, ay = (a[0] - p[0]) * 111320;
+    const bx = (b[1] - p[1]) * 111320 * k, by = (b[0] - p[0]) * 111320;
+    const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+    return Math.hypot(ax + t * dx, ay + t * dy);
+}
+// доля пути (0…1), которая проходит ближе 30 м к шоссе
+function shareAlongRoads(line, roads) {
+    if (!line || line.length < 2 || !roads || !roads.length) return 0;
+    let total = 0, near = 0;
+    for (let i = 1; i < line.length; i++) {
+        const d = metersBetween(line[i - 1], line[i]);
+        const mid = [(line[i - 1][0] + line[i][0]) / 2, (line[i - 1][1] + line[i][1]) / 2];
+        total += d;
+        if (roads.some(r => r.line && r.line.some((q, j) => j > 0 && metersToSegment(mid, r.line[j - 1], q) < 30))) near += d;
+    }
+    return total ? near / total : 0;
+}
+// оставить каждую n-ю точку, не больше max
+function thinLine(line, max = 60) {
+    if (!line || line.length <= max) return (line || []).map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]);
+    const step = (line.length - 1) / (max - 1);
+    return Array.from({ length: max }, (_, i) => line[Math.round(i * step)]).map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]);
+}
+// обрезать путь до ближайшей к первой остановке точки: по миниатюре нельзя узнать, где человек живёт
+function lineFromFirstStop(line, firstStop) {
+    if (!line || !firstStop) return [];
+    let best = 0, bestD = Infinity;
+    line.forEach((p, i) => { const d = metersBetween(p, firstStop); if (d < bestD) { bestD = d; best = i; } });
+    return line.slice(best);
+}
+function afterFootLine(line, start, walk) {
+    if (!line || line.length < 2) return;
+    // 1) шоссе
+    const radius = typeof walkRadiusKm === "function" ? walkRadiusKm(walk) * 2 : 3;
+    fetchBigRoads(start, radius).then(roads => {
+        const share = shareAlongRoads(line, roads);
+        if (share > 0.35 && currentScreen === "routeSoon") {
+            reportError("RT-ROAD", Math.round(share * 100) + "%");
+            const tag = document.createElement("span");                     // renderTags стёр бы остальные плашки
+            tag.className = "tag";
+            tag.textContent = "часть пути вдоль шоссе";
+            document.getElementById("routeStats").appendChild(tag);
+        }
+    }).catch(() => {});
+    // 2) миниатюра: путь без первого перехода от старта
+    const w = currentRouteWalk;
+    if (!w) return;
+    w._footLine = line;
+    savePathIfReady(w);
+}
+function savePathIfReady(w) {
+    const route = w && w.params && w.params.route;
+    if (!w || w.draft || !w.id || !route || route.path || !w._footLine) return;
+    const src = Array.isArray(route.legs) ? null : route.stops;              // для нескольких районов линию не храним
+    if (!src || !src.length || !Array.isArray(src[0].at)) return;
+    const path = thinLine(lineFromFirstStop(w._footLine, src[0].at));
+    if (path.length < 2) return;
+    route.path = path;
+    auth.setWalkPath(w.id, path).catch(() => {});
+}
+// v36: без интернета показываем последний открытый маршрут списком
+function saveLastRoute(walk, stops) {
+    try {
+        localStorage.setItem("tv_last_route", JSON.stringify({
+            title: walk.title || "Прогулка",
+            stops: stops.map(s => ({ name: s.name, todo: (stopInfo(s) || {}).todo || "" }))
+        }));
+    } catch (e) { /* ок */ }
 }
 
 async function showRoute(walk) {
@@ -665,19 +745,19 @@ async function showRoute(walk) {
         // пока проверяем сервер — показываем, что пошло не так (потом можно убрать)
         // мелкие сбои источников не показываем — только если не ответила нейросеть или мест нет совсем
         const important = server && server.errors
-            ? server.errors.filter(e => /^gigachat/.test(e) || !(nearby && nearby.length))
+            ? server.errors.filter(e => /^PW-A/.test(e) || !(nearby && nearby.length))
             : [];
         if (important.length) {
-            serverNote = " (Для разработчика: " + important.join("; ") + ")";
+            serverNote = " (код: " + important.join(", ") + ")";
         } else if (sb && !server) {
-            serverNote = " (Для разработчика: функция plan-walk не ответила)";
+            serverNote = " (код: PW-0)";
         }
 
         // новая прогулка → сохраняем вместе с маршрутом
         if (walk.draft && stops.length) {
             try {
                 const saved = await persistWalk(walk, { v: 1, start, stops: stops.slice(), plan: stops.plan, ai: aiInfo, trip });
-                if (currentRouteWalk === walk) currentRouteWalk = saved;
+                if (currentRouteWalk === walk) { if (walk._footLine) saved._footLine = walk._footLine; currentRouteWalk = saved; savePathIfReady(saved); }
                 walk = saved;
                 if (p.pendingInviteId) completeSelfInvite(saved, stops);
             } catch (err) {
@@ -688,11 +768,11 @@ async function showRoute(walk) {
     }
 
     if (trip) {
-        routeNote = " Едем на метро до «" + trip.station + "» (≈ " + trip.minutes + " мин, " + FARE.metro + " ₽ в одну сторону)" +
+        routeNote = " Едем на метро до «" + trip.station + "» (≈ " + trip.minutes + " мин, " + FARE.metro + " ₽ в одну сторону)" +
             (stops.length ? " — там " + stops.slice(0, 3).map(s => "«" + s.name + "»").join(", ") + (stops.length > 3 ? " и не только" : "") : "") + "." + routeNote;
     }
-    if (p.meet) routeNote = " Встречаетесь посередине: «" + p.meet.station + "». Тебе " + (p.meet.walk ? "идти" : "ехать") + " ≈ " + p.meet.me + " мин, " +
-        (p.friendUsername ? "@" + p.friendUsername : "другу") + " ≈ " + p.meet.friend + " мин" + (p.meet.real ? " (по Яндекс Картам)" : "") + "." + routeNote;
+    if (p.meet) routeNote = " Встречаетесь посередине: «" + p.meet.station + "». Тебе " + (p.meet.walk ? "идти" : "ехать") + " ≈ " + p.meet.me + " мин, " +
+        (p.friendUsername ? "@" + p.friendUsername : "другу") + " ≈ " + p.meet.friend + " мин" + (p.meet.real ? " (по Яндекс Картам)" : "") + "." + routeNote;
     tvRouteStart = start;
     renderStops(startLabel, stops, trip);
     renderInviteCard(walk, start, stops);
@@ -730,7 +810,7 @@ async function showRoute(walk) {
     if (!subtitle.textContent) {
         subtitle.textContent = savedRoute
             ? "Это сохранённый маршрут. Хочешь другой — собери новую прогулку на главной."
-            : "Подобрали места по интересам и сохранили прогулку в «Ваши маршруты».";
+            : "Подобрали места по интересам и сохранили прогулку в «Мои маршруты».";
     }
     if (routeNote) subtitle.textContent += routeNote;
 
@@ -787,11 +867,12 @@ async function showRoute(walk) {
         routeMap.setBounds(routeMap.geoObjects.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
 
         if (foot) {
+            afterFootLine(foot.line, start, walk);
             renderStats(routeStats(stops, foot.walkMin, fmtDist(foot.distance)));
             const legs = document.querySelectorAll("#routeStops .stop-leg");
             foot.legs.forEach((l, i) => {
                 if (!legs[i]) return;
-                legs[i].textContent = "↓ " + fmtDist(l.distance) + " · " + l.minutes + " мин пешком";
+                legs[i].textContent = "↓ " + fmtDist(l.distance) + " · " + l.minutes + " мин пешком";
                 legs[i].style.display = "";
             });
             navSteps = foot.steps;
@@ -800,11 +881,20 @@ async function showRoute(walk) {
             renderStats(routeStats(stops, stops.plan ? stops.plan.walkMin : 0, null));
             if (!subtitle.dataset.routeNote) {
                 subtitle.dataset.routeNote = "1";
-                subtitle.textContent += " (Пешеходный путь не построился — показали линию по прямой. Для разработчика: " + why + ")";
+                subtitle.textContent += " (Пешеходный путь не построился — показали линию по прямой. Код: CL-RT)";
+                reportError("CL-RT", why);
             }
         }
     };
-    route.model.events.add("requestsuccess", () => { routeOk = true; });
+    route.model.events.add("requestsuccess", () => {
+        routeOk = true;
+        // v36: в фоне берём линию пути у OSRM — проверить шоссе и нарисовать миниатюру
+        const myToken = routeToken;
+        fetchFootRoute(points, stops.map(s => s.name)).then(foot => {
+            if (myToken !== routeToken || !foot) return;
+            afterFootLine(foot.line, start, walk);
+        }).catch(() => {});
+    });
     route.model.events.add("requestfail", (e) => {
         let why = "requestfail";
         try { const err = e.get("error"); why = (err && (err.message || err.toString())) || why; } catch (x) { /* ок */ }
@@ -815,6 +905,8 @@ async function showRoute(walk) {
 
     routeMap.geoObjects.add(route);
     navStops = stops;
+    resetNavButtons();
+    saveLastRoute(walk, stops);
     document.getElementById("navBar").style.display = "";
     document.getElementById("navInfo").textContent = "Включи, когда выйдешь на прогулку: покажем, где ты и куда идти дальше.";
 }
@@ -868,7 +960,7 @@ async function buildMultiRoute(ymaps, walk, home, chain, token) {
         if (!stops.length) stops = pickStops(lw, t.at, freshPool, true);
         if (i === paidLeg) addPaidStop(lw, t.at, stops, freshPool);
         fitTime(lw, t.at, stops);
-        if (server && server.errors) server.errors.filter(e => /^gigachat/.test(e)).forEach(e => errors.push(e));
+        if (server && server.errors) server.errors.filter(e => /^PW-A/.test(e)).forEach(e => errors.push(e));
         stops.forEach(st => { used.add(String(st.name).toLowerCase()); });
         legs.push({ station: t.station, about: t.about, at: t.at, minutes: t.minutes, pool: freshPool, stops: stops.slice(), walk: lw });
     }
@@ -939,7 +1031,7 @@ async function showMultiRoute(ymaps, walk, route, startLabel, token, isSaved) {
     if (!subtitle.textContent) {
         subtitle.textContent = (isSaved ? "Это сохранённый маршрут. " : "") +
             "Гуляем в " + legs.length + " районах: " + legs.map(l => l.about).join(" → ") + ". Между ними — метро." + (route.note || "");
-        if (route.errors && route.errors.length) subtitle.textContent += " (Для разработчика: " + route.errors.join("; ") + ")";
+        if (route.errors && route.errors.length) subtitle.textContent += " (код: " + route.errors.join(", ") + ")";
     }
 
     setMapMsg("");
@@ -1026,7 +1118,7 @@ function stepText(st) {
 }
 function fmtDist(m) {
     m = Math.round(m);
-    return m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " км" : Math.max(10, Math.round(m / 10) * 10) + " м";
+    return m >= 1000 ? (m / 1000).toFixed(1).replace(".", ",") + " км" : Math.max(10, Math.round(m / 10) * 10) + " м";
 }
 async function fetchFootRoute(points, names) {
     const coords = points.map(pt => pt[1].toFixed(6) + "," + pt[0].toFixed(6)).join(";");

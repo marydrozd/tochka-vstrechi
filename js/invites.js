@@ -79,7 +79,7 @@ function inviteCardEl(i) {
     const facts = document.createElement("div");
     facts.className = "invite-facts";
     let travel = "";
-    if (i.minutes) travel = " · " + (i.direction === "in" ? "тебе" : who) + (p.walk ? " идти" : " ехать") + " ≈ " + (i.minutes.to) + " мин";
+    if (i.minutes) travel = " · " + (i.direction === "in" ? "тебе" : who) + (p.walk ? " идти" : " ехать") + " ≈ " + (i.minutes.to) + " мин";
     facts.textContent = inviteFacts(i) + travel;
     body.append(title, when, facts);
     const stops = i.route && i.route.stops || [];
@@ -118,7 +118,7 @@ function inviteCardEl(i) {
             await auth.answerInvite(i.id, action, extraArgs || {});
             if (action === "accept") await saveInviteWalk({ ...i, status: "accepted" });
             await renderInvites();
-            if (action === "accept") toast("Записали прогулку в «Ваши маршруты» ✓");
+            if (action === "accept") toast("Записали прогулку в «Мои маршруты» ✓");
         } catch (err) {
             b.disabled = false;
             showMsg(msg.id, humanError(err));
@@ -183,7 +183,7 @@ function askStation(i, extra, msg) {
             c.className = "chip opt meet-opt";
             c.innerHTML = '<span class="opt-title"></span><span class="meet-times"></span><span class="opt-desc"></span>';
             c.querySelector(".opt-title").textContent = o.station;
-            c.querySelector(".meet-times").textContent = (o.walk ? "пешком: " : "") + "тебе ≈ " + o.me + " мин · @" + i.username + " ≈ " + o.friend + " мин";
+            c.querySelector(".meet-times").textContent = (o.walk ? "пешком: " : "") + "тебе ≈ " + o.me + " мин · @" + i.username + " ≈ " + o.friend + " мин";
             c.querySelector(".opt-desc").textContent = (k === 0 ? "Самый честный вариант. " : "") + o.about;
             c.addEventListener("click", () => buildFromInvite(i, o, sender, text));
             opts.appendChild(c);
@@ -201,7 +201,7 @@ function buildFromInvite(i, meet, sender, myFrom) {
         meet: { station: meet.station, at: meet.at, me: meet.me, friend: meet.friend, walk: !!meet.walk, friendFrom: i.fromHint.station },
         myStart: myFrom, fromInvite: i.id, pendingInviteId: i.id
     };
-    openRoute({ draft: true, kind: "full", title: "Прогулка с @" + i.username + " · " + (TIME_LABELS[params.time] || ""), params, created_at: new Date().toISOString() });
+    openRoute({ draft: true, kind: "full", key: "inv:" + i.id, title: "Прогулка с @" + i.username + " · " + (TIME_LABELS[params.time] || ""), params, created_at: new Date().toISOString() });
 }
 
 // маршрут построен у друга → отправляем его обратно в приглашение
@@ -220,7 +220,7 @@ async function completeSelfInvite(walk, stops) {
     }
 }
 
-// приняли приглашение → копия маршрута у себя в «Ваших маршрутах»
+// приняли приглашение → копия маршрута у себя в «Моих маршрутах»
 async function saveInviteWalk(i) {
     if (!i.route || !i.station) return null;
     const mine = await auth.listWalks();
@@ -235,6 +235,7 @@ async function saveInviteWalk(i) {
     try { const f = await auth.findFriend(i.username); survey = f && f.survey; } catch (e) { /* ок */ }
     return auth.addWalk({
         kind: "full",
+        key: "inv:" + i.id,
         title: "Прогулка с @" + i.username + " · " + (TIME_LABELS[p.time] || ""),
         params: {
             company: "person", people: 2, personMode: "nick", friendUsername: i.username, friendSurvey: survey,

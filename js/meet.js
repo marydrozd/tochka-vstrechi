@@ -297,7 +297,7 @@ async function walkMeetCandidates(a, b, likesA, likesB) {
     return out;
 }
 
-// v34.2: раньше время до станции считали по прямой (≈ 2 мин на км) — это почти как на машине.
+// v34.2: раньше время до станции считали по прямой (≈ 2 мин на км) — это почти как на машине.
 // Теперь спрашиваем Яндекс Карты, сколько ехать на метро/автобусе, и по этому времени выбираем станцию.
 async function transitMin(ymaps, from, to) {
     try {
@@ -378,11 +378,11 @@ async function meetCandidates(a, b, likesA, likesB) {
     return walk.map(x => ({ ...x, score: x.score - 4 })).concat(metro).sort((x, y) => x.score - y.score).slice(0, 3);
 }
 
-// рядом (до 3 км) — пешком, далеко (больше 5 км) — метро, между — и то и другое
+// рядом (до 3 км) — пешком, далеко (больше 5 км) — метро, между — и то и другое
 async function meetCandidatesRough(a, b, likesA, likesB) {
     const km = kmBetween(a, b);
     const metro = km > 3 ? metroMeetCandidates(a, b, likesA, likesB) : [];
-    // пешком — только если идти не дольше 30 минут; при прочих равных пешком лучше (без метро и 75 ₽)
+    // пешком — только если идти не дольше 30 минут; при прочих равных пешком лучше (без метро и 75 ₽)
     const walk = km <= 5 ? (await walkMeetCandidates(a, b, likesA, likesB)).filter(x => Math.max(x.me, x.friend) <= 30) : [];
     if (!walk.length) return metro.slice(0, 3);
     if (!metro.length) return walk.slice(0, 3);
@@ -447,7 +447,7 @@ function renderMeetOptions() {
         b.className = "chip opt meet-opt" + (d.meet && d.meet.station === opt.station ? " selected" : "");
         b.innerHTML = '<span class="opt-title"></span><span class="meet-times"></span><span class="opt-desc"></span>';
         b.querySelector(".opt-title").textContent = opt.station;
-        b.querySelector(".meet-times").textContent = (opt.walk ? "пешком: " : opt.real ? "на транспорте: " : "") + "тебе ≈ " + opt.me + " мин · " + fname + " ≈ " + opt.friend + " мин";
+        b.querySelector(".meet-times").textContent = (opt.walk ? "пешком: " : opt.real ? "на транспорте: " : "") + "тебе ≈ " + opt.me + " мин · " + fname + " ≈ " + opt.friend + " мин";
         b.querySelector(".opt-desc").textContent = opt.about;
         b.addEventListener("click", () => { d.meet = opt; renderMeetOptions(); updateSummaries(); });
         box.appendChild(b);

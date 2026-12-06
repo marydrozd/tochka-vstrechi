@@ -1,7 +1,8 @@
-function loadScript(src) {
+function loadScript(src, integrity) {
     return new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = src;
+        if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; }
         s.onload = resolve;
         s.onerror = reject;
         document.head.appendChild(s);
@@ -13,7 +14,9 @@ let recoveryMode = false;
 async function init() {
     if (isConfigured) {
         try {
-            await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+            // v36: точная версия и проверка целостности — подменённый файл браузер не запустит
+            await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",
+                "sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV");
             sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             auth = cloud;
 
@@ -43,6 +46,10 @@ async function init() {
         console.warn(e);
     }
 
+    // v36: ссылка на прогулку (?walk=…) открывается и без входа
+    const shareToken = new URLSearchParams(location.search).get("walk");
+    if (shareToken && sb && await openSharedWalk(shareToken)) return;
+
     if (isRecovery) go("newPassword");
     // ссылку на документ открыли в новой вкладке (#privacy, #consent)
     else if (location.hash === "#privacy" || location.hash === "#consent") openLegal(location.hash.slice(1));
@@ -57,7 +64,12 @@ async function init() {
    ============================================================= */
 const TG_BOT = "tochka_vstrechi_app";
 const TG_LOGIN_URL = SUPABASE_URL ? SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/telegram-login" : "";
-const TGA = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp : null;
+// v36: скрипт Telegram грузится асинхронно (без document.write), поэтому TGA выставляется в init()
+let TGA = null;
+function readTGA() {
+    TGA = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp : null;
+}
+readTGA();
 const TG_PARAMS = new URLSearchParams(location.search);
 let tgState = null;          // {linked, notify, remind} или null, если SQL v34 ещё не запущен
 
@@ -242,13 +254,21 @@ async function tgOpenTarget() {
     }
 }
 
-if (TGA) {
+function tgPaint() {
+    if (!TGA) return;
+    const c = document.documentElement.dataset.theme === "dark" ? "#110e1c" : "#f9f9fb";
+    try {
+        if (TGA.setHeaderColor) TGA.setHeaderColor(c);
+        if (TGA.setBackgroundColor) TGA.setBackgroundColor(c);
+    } catch (e) {}
+}
+function setupTg() {
+    if (!TGA) return;
     document.documentElement.classList.add("tg");
     try {
         TGA.ready();
         TGA.expand();
-        if (TGA.setHeaderColor) TGA.setHeaderColor("#f9f9fb");
-        if (TGA.setBackgroundColor) TGA.setBackgroundColor("#f9f9fb");
+        tgPaint();
         if (TGA.disableVerticalSwipes) TGA.disableVerticalSwipes();     // свайп вниз не закрывает приложение во время прокрутки
         if (TGA.BackButton) TGA.BackButton.onClick(() => go(currentUser ? "home" : "welcome"));
     } catch (e) {}
@@ -256,6 +276,8 @@ if (TGA) {
 
 const _initV33 = init;
 init = async function () {
+    if (window.tgReady) { await window.tgReady; readTGA(); setupTg(); }
+    if (!navigator.onLine) showOfflineRoute();
     await _initV33();
     if (!TGA) return;
     if (currentUser) return;                    // уже вошли раньше на этом телефоне
@@ -279,3 +301,20 @@ init = async function () {
 init().catch(e => console.warn(e)).finally(() => document.documentElement.classList.remove("booting"));
 // на всякий случай: если интернет совсем медленный, через 8 секунд показываем сайт как есть
 setTimeout(() => document.documentElement.classList.remove("booting"), 8000);
+
+
+// v36: без интернета — последний маршрут списком
+function showOfflineRoute() {
+    let last = null;
+    try { last = JSON.parse(localStorage.getItem("tv_last_route") || "null"); } catch (e) { /* ок */ }
+    if (!last || !Array.isArray(last.stops) || !last.stops.length) return;
+    document.getElementById("offlineTitle").textContent = last.title || "Последняя прогулка";
+    const ol = document.getElementById("offlineStops");
+    ol.textContent = "";
+    last.stops.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s.name + (s.todo ? " — " + s.todo : "");
+        ol.appendChild(li);
+    });
+    document.getElementById("offlineRoute").hidden = false;
+}

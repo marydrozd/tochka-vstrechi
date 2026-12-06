@@ -1,16 +1,10 @@
 /* ---------- согласие и политика ---------- */
-// ⚠️ ЗАПОЛНИ перед открытым запуском (152-ФЗ, ст. 9 ч. 4): ФИО и почтовый адрес оператора (папа),
-// хостинг в РФ после переезда и номер из реестра Роскомнадзора. Пока поле в [скобках] — оно не заполнено.
 const OPERATOR = {
-    name: "частное лицо",                       // → «Фамилия Имя Отчество»
-    address: "[почтовый адрес — заполнить]",     // → «индекс, г. Москва, …» или абонентский ящик
+    name: "частное лицо",
     email: "tochka.vashei.vstrechi@gmail.com",
-    host: "[хостинг в РФ — заполнить после переезда]",   // → напр. ООО «Яндекс.Облако»
-    hostAddress: "[адрес хостинга из договора]",
-    hostCity: "[город дата-центра]",
-    rkn: ""                                      // → номер в реестре операторов ПДн; пусто = строка скрыта
+    rkn: ""   // номер в реестре роскомнадзора; пока пусто, строка скрыта
 };
-const LEGAL_VERSION = "2026-11-06";
+const LEGAL_VERSION = "2026-12-06";
 let legalBack = "welcome";
 
 function openLegal(id) {
@@ -43,7 +37,6 @@ function fillUserInfo() {
     document.getElementById("drawerName").textContent = "@" + name;
     document.getElementById("drawerMail").textContent = currentUser.email || "";
     document.getElementById("profileName").textContent = "@" + name;
-    document.getElementById("profileMail").textContent = currentUser.email || "";
     ["drawerAvatar", "profileAvatar"].forEach(id => {
         const el = document.getElementById(id);
         el.textContent = letter;
@@ -164,13 +157,13 @@ async function removeAvatar() {
 /* =============================================================
    v30.4: ЭКРАН «СКАЧАТЬ ПРИЛОЖЕНИЕ»
    ============================================================= */
-// файл приложения кладётся на GitHub рядом с index.html под этим именем
-const APK_FILE = "tochka-vstrechi.apk";
+// v36: файл приложения лежит в GitHub Releases; ссылка всегда ведёт на последний релиз (имя файла не менять)
+const APK_FILE = "https://github.com/marydrozd/tochka-vstrechi/releases/latest/download/tochka-vstrechi.apk";
 
 function downloadApk() {
     const a = document.createElement("a");
     a.href = APK_FILE;
-    a.download = APK_FILE;
+    a.download = "tochka-vstrechi.apk";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -201,14 +194,6 @@ function renderDownload() {
         apkStatus.textContent = "✓ Ты уже в приложении.";
         apkStatus.className = "dl-status ok";
         apkBtn.hidden = true;
-    } else if (location.protocol.startsWith("http")) {
-        // проверяем, что файл .apk уже лежит рядом с сайтом
-        fetch(APK_FILE, { method: "HEAD", cache: "no-store" }).then(r => {
-            if (!r.ok) {
-                apkBtn.disabled = true;
-                apkStatus.textContent = "Файл для Android скоро появится здесь. Загляни чуть позже 💜";
-            }
-        }).catch(() => {});
     }
 
     const iosStatus = document.getElementById("iosStatus");
@@ -329,7 +314,7 @@ function minutesText(min) {
     min = Math.round(min || 0);
     if (!min) return "";
     const h = Math.floor(min / 60), m = min % 60;
-    return (h ? h + " ч" : "") + (h && m ? " " : "") + (m ? m + " мин" : "");
+    return (h ? h + " ч" : "") + (h && m ? " " : "") + (m ? m + " мин" : "");
 }
 
 // «с сентября 2026»
@@ -357,7 +342,9 @@ function publicWalk(walk) {
 function miniMapSvg(walk) {
     const W = 130, H = 150, pad = 26;
     const pw = publicWalk(walk);
-    const pts = pw ? pw.params.route.stops.map(s => s.at) : [];
+    const own = walk.params && walk.params.route && Array.isArray(walk.params.route.path) && walk.params.route.path.length > 1
+        ? walk.params.route.path : null;                          // v36: настоящая линия пути (без первого перехода)
+    const pts = own || (pw ? pw.params.route.stops.map(s => s.at) : []);
     const r = seededRandom(walk.id || walk.title || "w");
     let svg = `<rect width="${W}" height="${H}" fill="#f4f2fa"/>`;
     svg += `<path d="M0,${H * .8} C${W * .3},${H * .66} ${W * .6},${H * .98} ${W},${H * .74} L${W},${H} L0,${H}Z" fill="#e3eaf4"/>`;
@@ -375,11 +362,14 @@ function miniMapSvg(walk) {
         let d = `M${xy[0][0].toFixed(1)},${xy[0][1].toFixed(1)}`;
         for (let i = 1; i < xy.length; i++) {
             const a = xy[i - 1], b = xy[i], m = (a[0] + b[0]) / 2;
-            d += ` C${m.toFixed(1)},${a[1].toFixed(1)} ${m.toFixed(1)},${b[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+            d += own ? ` L${b[0].toFixed(1)},${b[1].toFixed(1)}`
+                : ` C${m.toFixed(1)},${a[1].toFixed(1)} ${m.toFixed(1)},${b[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`;
         }
         svg += `<path d="${d}" fill="none" stroke="#6a35d2" stroke-opacity=".18" stroke-width="11" stroke-linecap="round"/>`;
         svg += `<path d="${d}" fill="none" stroke="#6a35d2" stroke-width="4" stroke-linecap="round"/>`;
-        xy.slice(0, -1).forEach(q => { svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="#fff" stroke="#6a35d2" stroke-width="2.5"/>`; });
+        // кружки — только у остановок (у линии пути точек слишком много)
+        const stopXy = own && pw ? pw.params.route.stops.map(s => [W / 2 + (s.at[1] - cx) * k * scale, H / 2 + 12 - (s.at[0] - cy) * scale]) : xy;
+        stopXy.slice(0, -1).forEach(q => { svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4.5" fill="#fff" stroke="#6a35d2" stroke-width="2.5"/>`; });
         const e = xy[xy.length - 1];
         svg += `<g transform="translate(${(e[0] - 10).toFixed(1)},${(e[1] - 26).toFixed(1)})"><path d="M10 0C4.5 0 0 4.5 0 10c0 7.3 10 16 10 16s10-8.7 10-16C20 4.5 15.5 0 10 0z" fill="#6a35d2"/><circle cx="10" cy="10" r="4" fill="#fff"/></g>`;
     }
@@ -480,10 +470,10 @@ async function renderProfileV31() {
     let list = [];
     try { list = await auth.listWalks(); } catch (e) { box.innerHTML = ""; showMsg("profileMsg", humanError(e)); return; }
     const km = list.reduce((a, w) => a + walkKm(w), 0);
-    document.getElementById("profileKm").textContent = kmText(km) + " км";
-    document.getElementById("profileWalksNum").textContent = list.length;
+    document.getElementById("profileKm").textContent = kmText(km) + " км";
     const withRoute = list.filter(w => w.params && w.params.route);
-    document.getElementById("profileRoutesCount").textContent = withRoute.length > 4 ? "4 из " + withRoute.length : "";
+    document.getElementById("profileWalksNum").textContent = withRoute.length;
+    document.getElementById("profileRoutesCount").textContent = withRoute.length > 4 ? "последние 4 из " + withRoute.length : "";
     document.getElementById("profileAllWalks").hidden = !list.length;
     box.innerHTML = "";
     if (!withRoute.length) {
@@ -649,7 +639,7 @@ async function renderFriendProfile() {
     document.getElementById("fpName").textContent = "@" + data.username;
     document.getElementById("fpSince").textContent = data.friends_since ? "Вы друзья с " + monthYear(data.friends_since) : "Вы друзья";
     fillTags(document.getElementById("fpTags"), interestTags(data.interests));
-    document.getElementById("fpKm").textContent = kmText(data.walk_km) + " км";
+    document.getElementById("fpKm").textContent = kmText(data.walk_km) + " км";
     document.getElementById("fpWalksNum").textContent = data.walks_count;
     document.getElementById("fpFriendsNum").textContent = data.friends_count;
 
@@ -693,7 +683,7 @@ async function walkFriendRoute(fw, username, btn) {
         route: { v: 1, start: first.at, stops: rest, plan: fw.params.route.plan || null, ai: null, trip: null }
     };
     try {
-        const saved = await auth.addWalk({ kind: "full", title: fw.title || ("Маршрут @" + username), params });
+        const saved = await auth.addWalk({ kind: "full", key: "fr:" + fw.id, title: fw.title || ("Маршрут @" + username), params });
         updateWalksCount();
         openRoute(saved);
     } catch (err) {

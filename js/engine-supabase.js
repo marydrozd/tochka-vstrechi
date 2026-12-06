@@ -221,13 +221,35 @@ const cloud = {
     },
 
     async addWalk(walk) {
-        const { data, error } = await sb
-            .from("walks")
-            .insert({ kind: walk.kind, title: walk.title, params: walk.params })
-            .select("id, kind, title, params, created_at")
-            .single();
+        const cols = "id, kind, title, params, created_at";
+        const row = { kind: walk.kind, title: walk.title, params: walk.params, client_key: walk.key || null };
+        const q = walk.key
+            ? sb.from("walks").upsert(row, { onConflict: "user_id,client_key", ignoreDuplicates: true })
+            : sb.from("walks").insert(row);
+        const { data, error } = await q.select(cols);
         if (error) throw error;
+        if (data && data.length) return data[0];
+        // такая прогулка уже сохранена — отдаём её, а не создаём вторую
+        const { data: old, error: e2 } = await sb.from("walks").select(cols).eq("client_key", walk.key).maybeSingle();
+        if (e2) throw e2;
+        return old;
+    },
+
+    async shareWalk(id) {
+        const { data, error } = await sb.rpc("share_walk", { p_walk: id });
+        if (error) throw error;
+        if (!data) throw new Error("no token");
         return data;
+    },
+
+    async unshareWalk(id) {
+        const { error } = await sb.rpc("unshare_walk", { p_walk: id });
+        if (error) throw error;
+    },
+
+    async setWalkPath(id, path) {
+        const { error } = await sb.rpc("set_walk_path", { p_walk: id, p_path: path });
+        if (error) throw error;
     },
 
     async findFriend(username) {
