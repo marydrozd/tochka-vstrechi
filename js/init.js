@@ -15,8 +15,10 @@ async function init() {
     if (isConfigured) {
         try {
             // v36: точная версия и проверка целостности — подменённый файл браузер не запустит
-            await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",
-                "sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV");
+            const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
+            const SB_SRI = "sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
+            // медленная сеть: одна повторная попытка, прежде чем уйти в демо-режим
+            await loadScript(SB_JS, SB_SRI).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => loadScript(SB_JS, SB_SRI)));
             sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             auth = cloud;
 
