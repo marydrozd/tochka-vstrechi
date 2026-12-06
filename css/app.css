@@ -3335,7 +3335,7 @@ a.route-ya small{display:block;font-size:12.5px;font-weight:500;opacity:.85}
 .tv-modal-card .consent-row { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.35; }
 .tv-modal-card .consent-row input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: #6a35d2; }
 html[data-theme="dark"] .tv-modal-card { background: #1c1830; color: #ece9f6; }
-.map-credit { margin: 6px 2px 0; font-size: 12px; color: #8a86a0; }
+.map-credit { margin: -18px 2px 24px; font-size: 12px; line-height: 1.4; color: #8a86a0; }
 .shared-stops li { margin: 6px 0; }
 .tv-modal-card a { color: #6a35d2; }
 html[data-theme="dark"] .tv-modal-card a { color: #b99cff; }

@@ -148,7 +148,7 @@ const cloud = {
     },
 
     async logout() {
-        await sb.auth.signOut();
+        await sb.auth.signOut({ scope: "local" });   // v36.1: выходим только на этом устройстве
     },
 
     async uid() {

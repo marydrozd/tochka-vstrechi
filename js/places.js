@@ -853,11 +853,18 @@ async function askServer(walk, start, osmPlaces) {
     const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 70000));
     try {
         const { data, error } = await Promise.race([call, timeout]);
-        if (error) throw error;
+        if (error) {
+            // 401: вход больше не действует (например, вышли из аккаунта на другом устройстве)
+            const status = error.context && error.context.status;
+            if (status === 401) { reportError("CL-PW", "PW-401"); return { authLost: true }; }
+            if (status === 429) return { limited: true };
+            throw error;
+        }
         if (data && data.errors && data.errors.length) { console.warn("plan-walk:", data.errors); reportError("CL-PW", data.errors.join(",")); }
         return data;
     } catch (e) {
         console.warn("Серверная функция не ответила:", e);
+        reportError("CL-PW", "PW-0 " + (e && e.message || e));
         return null;
     }
 }

@@ -742,15 +742,15 @@ async function showRoute(walk) {
         labelForTwo(p, stops);
         stops.trimmed = trimmed;
         if (trip) Object.assign(stops.plan, { trip, budget: walkBudget(p) });
-        // пока проверяем сервер — показываем, что пошло не так (потом можно убрать)
-        // мелкие сбои источников не показываем — только если не ответила нейросеть или мест нет совсем
-        const important = server && server.errors
-            ? server.errors.filter(e => /^PW-A/.test(e) || !(nearby && nearby.length))
-            : [];
-        if (important.length) {
-            serverNote = " (код: " + important.join(", ") + ")";
-        } else if (sb && !server) {
-            serverNote = " (код: PW-0)";
+        // v36.1: коды ошибок пользователю не показываем — они уходят в client_errors (CL-PW).
+        // Показываем только понятную фразу, если маршрут собран без подбора нейросетью.
+        const aiFailed = server && server.errors && server.errors.some(e => /^PW-A/.test(e));
+        if (server && server.authLost) {
+            serverNote = " Вход в аккаунт устарел, поэтому подбор сделан попроще. Выйди и войди снова, и в следующий раз мы подберём места точнее.";
+        } else if (server && server.limited) {
+            serverNote = " За этот час собрано уже много прогулок, поэтому эту мы подобрали попроще. Через час подбор снова будет полным.";
+        } else if (sb && (!server || aiFailed)) {
+            serverNote = " Сервис подбора сейчас не ответил, поэтому маршрут собран по нашей базе мест.";
         }
 
         // новая прогулка → сохраняем вместе с маршрутом
@@ -1031,7 +1031,6 @@ async function showMultiRoute(ymaps, walk, route, startLabel, token, isSaved) {
     if (!subtitle.textContent) {
         subtitle.textContent = (isSaved ? "Это сохранённый маршрут. " : "") +
             "Гуляем в " + legs.length + " районах: " + legs.map(l => l.about).join(" → ") + ". Между ними — метро." + (route.note || "");
-        if (route.errors && route.errors.length) subtitle.textContent += " (код: " + route.errors.join(", ") + ")";
     }
 
     setMapMsg("");
