@@ -158,7 +158,8 @@ async function removeAvatar() {
    v30.4: ЭКРАН «СКАЧАТЬ ПРИЛОЖЕНИЕ»
    ============================================================= */
 // v36: файл приложения лежит в GitHub Releases; ссылка всегда ведёт на последний релиз (имя файла не менять)
-const APK_FILE = "https://github.com/marydrozd/tochka-vstrechi/releases/latest/download/tochka-vstrechi.apk";
+// Пока нет релиза в GitHub Releases, файл лежит в репозитории. После релиза: "https://github.com/marydrozd/tochka-vstrechi/releases/latest/download/tochka-vstrechi.apk"
+const APK_FILE = "tochka-vstrechi.apk";
 
 function downloadApk() {
     const a = document.createElement("a");
