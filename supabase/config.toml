@@ -1,0 +1,13 @@
+# Supabase CLI: связка с проектом и настройки функций.
+# Привязать: supabase link --project-ref jhaauzgpykbcxljtkaxh
+project_id = "jhaauzgpykbcxljtkaxh"
+
+[functions.plan-walk]
+verify_jwt = true
+
+# telegram-bot и telegram-login проверяют подпись сами (секрет вебхука / initData)
+[functions.telegram-bot]
+verify_jwt = false
+
+[functions.telegram-login]
+verify_jwt = false
