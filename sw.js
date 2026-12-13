@@ -1,33 +1,35 @@
 // Точка встречи · офлайн-режим (v36)
 // Без сети открывается сайт и последний маршрут списком. Карта и подбор новых прогулок без сети не работают.
 // При каждом релизе меняй VERSION и ?v= здесь вместе с ?v= в index.html.
-const VERSION = "v36.1";
+const VERSION = "v37";
 const SHELL = [
     "./",
     "./index.html",
     "./manifest.webmanifest",
     "./icon-192.png",
     "./apple-touch-icon.png",
-    "./css/app.css?v=36.1",
-    "./css/v34.css?v=36.1",
-    "./css/v35-dark.css?v=36.1",
-    "./config.js?v=36.1",
-    "./js/core.js?v=36.1",
-    "./js/engine-demo.js?v=36.1",
-    "./js/engine-supabase.js?v=36.1",
-    "./js/auth.js?v=36.1",
-    "./js/profile.js?v=36.1",
-    "./js/walk-setup.js?v=36.1",
-    "./js/places.js?v=36.1",
-    "./js/route.js?v=36.1",
-    "./js/nav.js?v=36.1",
-    "./js/walks.js?v=36.1",
-    "./js/meet.js?v=36.1",
-    "./js/invites.js?v=36.1",
-    "./js/my-places.js?v=36.1",
-    "./js/init.js?v=36.1",
-    "./js/a2hs.js?v=36.1",
-    "./js/v35.js?v=36.1",
+    "./css/app.css?v=37",
+    "./css/v34.css?v=37",
+    "./css/v35-dark.css?v=37",
+    "./css/v37.css?v=37",
+    "./config.js?v=37",
+    "./js/core.js?v=37",
+    "./js/engine-demo.js?v=37",
+    "./js/engine-supabase.js?v=37",
+    "./js/auth.js?v=37",
+    "./js/profile.js?v=37",
+    "./js/walk-setup.js?v=37",
+    "./js/places.js?v=37",
+    "./js/route.js?v=37",
+    "./js/nav.js?v=37",
+    "./js/walks.js?v=37",
+    "./js/meet.js?v=37",
+    "./js/invites.js?v=37",
+    "./js/my-places.js?v=37",
+    "./js/init.js?v=37",
+    "./js/a2hs.js?v=37",
+    "./js/v35.js?v=37",
+    "./js/v37.js?v=37",
     "./img/logo-4d281b4a.svg",
     "./img/pic-6572dfbd.png"
 ];
@@ -36,11 +38,20 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
     e.waitUntil(caches.keys()
-        .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+        .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== "tv-lib").map(k => caches.delete(k))))
         .then(() => self.clients.claim()));
 });
+// v37: библиотека Supabase с точной версией не меняется — берём из кэша, сайт открывается быстрее
+const SB_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/";
 self.addEventListener("fetch", e => {
     const url = new URL(e.request.url);
+    if (e.request.method === "GET" && e.request.url.startsWith(SB_LIB)) {
+        e.respondWith(caches.open("tv-lib").then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+            if (r.ok && r.type === "cors") c.put(e.request, r.clone());
+            return r;
+        }))));
+        return;
+    }
     if (e.request.method !== "GET" || url.origin !== location.origin) return;   // supabase, яндекс и т. п. — мимо кэша
     if (e.request.mode === "navigate") {
         // страница: сначала сеть (чтобы обновления приходили сразу), без сети — из кэша

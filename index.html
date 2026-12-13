@@ -5,8 +5,8 @@
     <!-- v36: скрипты и запросы — только с перечисленных адресов. 'unsafe-inline' нужен из-за onclick в разметке,
          'unsafe-eval' — Яндекс Картам (их шаблоны) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://telegram.org https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; style-src 'self' 'unsafe-inline' https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; img-src 'self' data: blob: https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; font-src 'self' data: https://yastatic.net; connect-src 'self' https://jhaauzgpykbcxljtkaxh.supabase.co wss://jhaauzgpykbcxljtkaxh.supabase.co https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://maps.mail.ru https://routing.openstreetmap.de; frame-src https://yandex.ru https://*.yandex.ru https://telegram.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <meta name="tv-version" content="v36.1">
-    <!-- TV_VERSION = 'v36.1' (по этой строке старые копии сайта понимают, что вышло обновление) -->
+    <meta name="tv-version" content="v37">
+    <!-- TV_VERSION = 'v37' (по этой строке старые копии сайта понимают, что вышло обновление) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
     /* v35: тема до отрисовки — «как на телефоне», если человек не выбрал сам */
@@ -61,9 +61,15 @@
 
     <title>Точка встречи</title>
 
-    <link rel="stylesheet" href="css/app.css?v=36.1">
-    <link rel="stylesheet" href="css/v34.css?v=36.1">
-    <link rel="stylesheet" href="css/v35-dark.css?v=36.1">
+    <link rel="stylesheet" href="css/app.css?v=37">
+    <link rel="stylesheet" href="css/v34.css?v=37">
+    <link rel="stylesheet" href="css/v35-dark.css?v=37">
+    <link rel="stylesheet" href="css/v37.css?v=37">
+    <!-- v37: соединения с базой и библиотекой открываем сразу, библиотеку качаем параллельно со стилями -->
+    <link rel="preconnect" href="https://jhaauzgpykbcxljtkaxh.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous">
+    <link rel="dns-prefetch" href="https://api-maps.yandex.ru">
 </head>
 
 <body>
@@ -126,7 +132,7 @@
     <div class="drawer-sep"></div>
     <button class="drawer-item logout" onclick="logout()"><span class="ic">↩</span>Выйти</button>
 
-    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 7 дек · v36.1</span></div>
+    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 14 дек · v37</span></div>
 </aside>
 
 
@@ -1495,10 +1501,20 @@
 
                 <div class="action-grid">
                     <button class="action-card main" onclick="startBuilder()">
-                        <!-- декоративный маршрут в углу -->
-                        <svg class="card-art" viewBox="0 0 200 160" aria-hidden="true">
-                            <path class="art-line" d="M10 150 C 50 90, 80 130, 110 90 C 135 55, 160 80, 182 40" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 12"/>
-                            <circle cx="10" cy="150" r="7" fill="rgba(255,255,255,.35)"/>
+                        <!-- v37: маршрут в углу сам прорисовывается от старта до метки -->
+                        <svg class="card-art route-art" viewBox="0 0 200 160" aria-hidden="true">
+                            <defs>
+                                <mask id="artReveal" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="160">
+                                    <path class="art-reveal" pathLength="1" d="M28 134 C 64 96, 92 132, 118 98 C 140 70, 148 92, 166 58" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="butt"/>
+                                </mask>
+                            </defs>
+                            <path class="art-line" d="M28 134 C 64 96, 92 132, 118 98 C 140 70, 148 92, 166 58" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11" mask="url(#artReveal)"/>
+                            <circle class="art-start" cx="28" cy="134" r="6" fill="rgba(255,255,255,.55)"/>
+                            <circle class="art-ring" cx="166" cy="62" r="8" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"/>
+                            <g class="art-pin">
+                                <path d="M166 62 C 166 62, 152 47, 152 38 A 14 14 0 0 1 180 38 C 180 47, 166 62, 166 62 Z" fill="#fff"/>
+                                <circle cx="166" cy="38" r="5" fill="#6a35d2"/>
+                            </g>
                         </svg>
                         <span class="ic">
                             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -2350,22 +2366,22 @@
     </div>
 </div>
 
-<script src="config.js?v=36.1"></script>
+<script src="config.js?v=37"></script>
 
-<script src="js/core.js?v=36.1"></script>
-<script src="js/engine-demo.js?v=36.1"></script>
-<script src="js/engine-supabase.js?v=36.1"></script>
-<script src="js/auth.js?v=36.1"></script>
-<script src="js/profile.js?v=36.1"></script>
-<script src="js/walk-setup.js?v=36.1"></script>
-<script src="js/places.js?v=36.1"></script>
-<script src="js/route.js?v=36.1"></script>
-<script src="js/nav.js?v=36.1"></script>
-<script src="js/walks.js?v=36.1"></script>
-<script src="js/meet.js?v=36.1"></script>
-<script src="js/invites.js?v=36.1"></script>
-<script src="js/my-places.js?v=36.1"></script>
-<script src="js/init.js?v=36.1"></script>
+<script src="js/core.js?v=37"></script>
+<script src="js/engine-demo.js?v=37"></script>
+<script src="js/engine-supabase.js?v=37"></script>
+<script src="js/auth.js?v=37"></script>
+<script src="js/profile.js?v=37"></script>
+<script src="js/walk-setup.js?v=37"></script>
+<script src="js/places.js?v=37"></script>
+<script src="js/route.js?v=37"></script>
+<script src="js/nav.js?v=37"></script>
+<script src="js/walks.js?v=37"></script>
+<script src="js/meet.js?v=37"></script>
+<script src="js/invites.js?v=37"></script>
+<script src="js/my-places.js?v=37"></script>
+<script src="js/init.js?v=37"></script>
 
 <!-- v30.3: подсказка для айфона «Добавь на экран Домой» -->
 <div class="a2hs" id="a2hs" role="dialog" aria-label="Добавить на экран Домой">
@@ -2376,8 +2392,9 @@
     </div>
     <button class="a2hs-close" id="a2hsClose" type="button" aria-label="Закрыть">×</button>
 </div>
-<script src="js/a2hs.js?v=36.1"></script>
+<script src="js/a2hs.js?v=37"></script>
 
-<script src="js/v35.js?v=36.1"></script>
+<script src="js/v35.js?v=37"></script>
+<script src="js/v37.js?v=37"></script>
 </body>
 </html>

@@ -1,0 +1,106 @@
+/* =============================================================
+   v37: плавнее анимации, «Построить маршрут» на главной, тёмная карта
+   ============================================================= */
+
+/* ---------- экраны появляются быстрее ---------- */
+.screen { animation-duration: .22s; }
+
+/* варианты в опроснике: только то, что реально меняется (было transition: all) */
+.option { transition: transform .18s ease, border-color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+.action-card:active { transform: scale(.98); transition-duration: .12s; }
+
+/* на телефоне «наведение» залипает после нажатия — эффекты наведения только для мыши */
+@media (hover: none) {
+    .action-card:hover { transform: none; box-shadow: none; }
+    .action-card.main:hover { box-shadow: 0 14px 34px rgba(106, 53, 210, 0.22); }
+    .action-card:hover .go,
+    .action-card:hover .card-art { transform: none; }
+    .action-card:hover .clock-min,
+    .action-card:hover .clock-hour,
+    .action-card:hover .art-line { animation: none; }
+    .option:hover { transform: none; }
+    .action-card:active { transform: scale(.98); }
+}
+
+/* ---------- «Построить маршрут»: маршрут в углу рисуется сам ---------- */
+.action-card .card-art.route-art {
+    right: 8px;
+    bottom: 8px;
+    width: 42%;
+    max-width: 210px;
+    overflow: visible;
+}
+.route-art .art-reveal {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.1s cubic-bezier(.45, .05, .25, 1) .35s forwards;
+}
+.route-art .art-start,
+.route-art .art-pin,
+.route-art .art-ring {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+}
+.route-art .art-start {
+    transform-origin: 50% 50%;
+    transform: scale(0);
+    animation: v37pop .35s cubic-bezier(.3, 1.6, .5, 1) .2s forwards;
+}
+.route-art .art-pin {
+    opacity: 0;
+    transform: translateY(-14px) scale(.6);
+    animation: v37pin .5s cubic-bezier(.3, 1.5, .5, 1) 1.3s forwards;
+}
+.route-art .art-ring {
+    transform-origin: 50% 50%;
+    opacity: 0;
+    animation: v37ring 2.2s ease-out 1.7s 3;
+}
+@keyframes v37pop { to { transform: scale(1); } }
+@keyframes v37pin { to { opacity: 1; transform: none; } }
+@keyframes v37ring {
+    0%   { opacity: .8; transform: scale(.6); }
+    100% { opacity: 0;  transform: scale(2.6); }
+}
+/* мышкой навели — точки бегут, метка подпрыгивает */
+@media (hover: hover) {
+    .action-card:hover .route-art .art-pin { animation: v37pin .5s forwards, v37hop .7s ease-in-out .1s 1; }
+}
+@keyframes v37hop {
+    0%, 100% { transform: none; }
+    45% { transform: translateY(-6px); }
+}
+
+/* ---------- полоса «два пути сходятся» внизу главной: рисуется, когда до неё доскроллили ---------- */
+#home .home-strip:not(.in) .route-path,
+#home .home-strip:not(.in) .route-dots,
+#home .home-strip:not(.in) .meet-point,
+#home .home-strip:not(.in) .meet-ring { animation-play-state: paused; }
+#home .home-strip .route-path { animation-delay: .15s; animation-duration: 1.8s; }
+#home .home-strip .route-dots { animation-delay: 1.7s; }
+#home .home-strip .meet-point { animation-delay: 1.8s; }
+#home .home-strip .meet-ring { animation-delay: 2.2s; }
+
+/* завитки на телефоне не перечёркивают заголовок */
+@media (max-width: 600px) {
+    #home .home-curl { opacity: .45; }
+    html[data-theme="dark"] #home .home-curl { opacity: .28; }
+}
+
+/* ---------- тёмная тема Яндекс Карт ----------
+   В API Карт 2.1 тёмной схемы нет, поэтому перекрашиваем только подложку
+   (улицы, дома, вода). Маршрут, метки и номера остаются своих цветов. */
+html[data-theme="dark"] [class*="ymaps-2"][class*="-ground-pane"] {
+    filter: invert(.9) hue-rotate(180deg) saturate(.8) contrast(.92);
+}
+/* кнопки «+ / −» и «на весь экран» — тоже тёмные */
+html[data-theme="dark"] [class*="ymaps-2"][class*="-float-button"] {
+    filter: invert(.88) hue-rotate(180deg);
+}
+html[data-theme="dark"] [class*="ymaps-2"][class*="-copyright__content"] {
+    filter: invert(.9) hue-rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+    .route-art .art-reveal { stroke-dashoffset: 0; }
+    .route-art .art-start, .route-art .art-pin { opacity: 1; transform: none; }
+}

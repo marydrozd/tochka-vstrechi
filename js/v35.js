@@ -105,21 +105,22 @@
     /* ---------- всплытие деталей экрана ---------- */
     function riseIn(els, base) {
         if (reduce) return;
-        els.forEach((el, i) => anim(el, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
-            { duration: 480, delay: (base || 0) + Math.min(i, 8) * 45, easing: EASE, fill: "backwards" }));
+        els.forEach((el, i) => anim(el, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+            { duration: 360, delay: (base || 0) + Math.min(i, 6) * 32, easing: EASE, fill: "backwards" }));   // v37: быстрее и короче
     }
     const io = ("IntersectionObserver" in window) ? new IntersectionObserver(entries => {
         entries.forEach(en => {
             if (!en.isIntersecting) return;
             io.unobserve(en.target);
-            anim(en.target, [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: EASE });
+            anim(en.target, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: EASE });
         });
     }, { rootMargin: "0px 0px -8% 0px" }) : null;
 
     function revealScreen(id) {
         const s = document.getElementById(id);
         if (!s || reduce) return;
-        let kids = [...s.children].filter(el => el.offsetParent !== null && !el.classList.contains("question"));
+        // v37: завитки не трогаем — у них своё покачивание, иначе в конце они дёргались
+        let kids = [...s.children].filter(el => el.offsetParent !== null && !el.classList.contains("question") && !el.classList.contains("curl"));
         if (id === "survey") kids = kids.concat([...(s.querySelector(".question.active") || s).children]);
         const inView = [], below = [];
         kids.forEach(el => (el.getBoundingClientRect().top < innerHeight ? inView : below).push(el));
@@ -141,7 +142,7 @@
         busy = true; dir = d;
         const q = questions[currentQuestion];
         const a = anim(q, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${d > 0 ? -18 : 18}px) scale(.98)` }],
-            { duration: 220, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+            { duration: 180, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
         const done = () => { if (a) a.cancel(); busy = false; fn(); };
         a ? a.finished.then(done, done) : done();
     }
@@ -153,7 +154,7 @@
         const q = questions[currentQuestion];
         if (!q || reduce || currentScreen !== "survey") return;
         anim(q, [{ opacity: 0, transform: `translateY(${dir > 0 ? 26 : -26}px) scale(.97)` }, { opacity: 1, transform: "none" }],
-            { duration: 540, easing: SPRING });
+            { duration: 440, easing: SPRING });
         riseIn([...q.querySelectorAll(".question-number, h1, .subtitle, .option")], 90);
         dir = 1;
     };
@@ -164,7 +165,7 @@
         const q = option.closest(".question");
         clearTimeout(autoT);
         if (q && q.dataset.multiple !== "true" && currentScreen === "survey" && currentQuestion < questions.length - 1) {
-            autoT = setTimeout(() => { if (questions[currentQuestion] === q && !document.getElementById("nextBtn").disabled) nextQuestion(); }, 480);
+            autoT = setTimeout(() => { if (questions[currentQuestion] === q && !document.getElementById("nextBtn").disabled) nextQuestion(); }, 420);
         }
     };
 
@@ -185,7 +186,7 @@
         if (!drawer || reduce) return;
         [...drawer.querySelectorAll(".drawer-item, .drawer-theme")].filter(el => el.offsetParent !== null).forEach((el, i) =>
             anim(el, [{ opacity: 0, transform: "translateX(18px)" }, { opacity: 1, transform: "none" }],
-                { duration: 420, delay: 60 + i * 35, easing: EASE, fill: "backwards" }));
+                { duration: 320, delay: 40 + i * 25, easing: EASE, fill: "backwards" }));
     };
 
     /* ---------- регистрация: зажать кнопку ---------- */
