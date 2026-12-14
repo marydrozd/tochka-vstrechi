@@ -1,5 +1,5 @@
 // =============================================================
-// ТочкаВстречи — серверная функция «plan-walk» (Supabase Edge Function), v36:
+// ТочкаВстречи — серверная функция «plan-walk» (Supabase Edge Function), v38 (+погода), v36:
 // пускает только вошедших (до 20 подборов в час), для двоих просит места под обоих
 //
 // 1. Собирает свежие места рядом с точкой старта:
@@ -471,13 +471,16 @@ Deno.serve(async (req: Request) => {
                 : k === "historic" ? 3 : 8;
             // места из недавних прогулок убираем, если без них останется из чего выбрать
             const avoid = new Set([].concat(body.avoid || []).map((x: any) => String(x).toLowerCase()));
+            const wxConds: string[] = (body.weather && Array.isArray(body.weather.conds)) ? body.weather.conds.map(String) : [];
+            const warmNeeded = ["frost", "hardfrost", "cold", "rain"].some(c => wxConds.includes(c));
             const fresh = all.filter(p => !avoid.has(p.name.toLowerCase()));
             const pickFrom = fresh.length >= 15 ? fresh : all;
             const cands = pickFrom
                 .map(p => ({ p, d: km(start, p.at) }))
                 .sort((a, b) => a.d - b.d)
                 .filter(({ d }) => d >= 0.1)
-                .filter(({ p }) => p.kind !== "library" || p.tags.includes("atmo"))
+                // v38: обычная библиотека — только в холод и дождь, как место погреться
+                .filter(({ p }) => p.kind !== "library" || p.tags.includes("atmo") || warmNeeded)
                 .filter(({ p }) => (perKind[p.kind] = (perKind[p.kind] || 0) + 1) <= kindCap(p.kind))
                 .slice(0, 40);
             const surveyLine = (s: any) => s ? ["cityInterests", "vibe", "evening", "spending"]
@@ -489,7 +492,7 @@ Deno.serve(async (req: Request) => {
 ИНТЕРЕСЫ: ${body.friendSurvey ? "я — " + surveyLine(body.survey) + "; друг — " + surveyLine(body.friendSurvey) + " (ГУЛЯЮТ ВДВОЁМ: чаще бери места, которые подходят обоим, и обязательно хотя бы одно место по интересам каждого)" : surveyLine(body.survey)}
 НЕ ЛЮБИТ: ${dislikes || "ничего"}
 НЕДАВНО БЫЛ: ${[...avoid].slice(0, 20).join(", ") || "нигде"}${body.weather && Array.isArray(body.weather.conds) ? `
-ПОГОДА: ${body.weather.temp}°, ощущается как ${body.weather.feels}°${body.weather.desc ? ", " + String(body.weather.desc).slice(0, 40) : ""}; ${(body.weather.conds as string[]).map((c: string) => (({ hardfrost: "сильный мороз", frost: "мороз", cold: "холодно", cool: "прохладно", good: "хорошая погода", rain: "дождь", snow: "снегопад", wind: "сильный ветер", ice: "гололёд", heat: "жара" } as any)[c] || "")).filter(Boolean).join(", ") || "обычная"}` : ""}
+ПОГОДА: ${Math.round(Number(body.weather.temp)) || 0}°, ощущается как ${Math.round(Number(body.weather.feels)) || 0}°${body.weather.desc ? ", " + String(body.weather.desc).replace(/[^а-яёa-z ]/gi, "").slice(0, 30) : ""}; ${(body.weather.conds as string[]).map((c: string) => (({ hardfrost: "сильный мороз", frost: "мороз", cold: "холодно", cool: "прохладно", good: "хорошая погода", rain: "дождь", snow: "снегопад", wind: "сильный ветер", ice: "гололёд", heat: "жара" } as any)[c] || "")).filter(Boolean).join(", ") || "обычная"}` : ""}
 КАНДИДАТЫ:
 ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} км | ${p.cost} ₽ | ${p.tags.join(", ")}`).join("\n")}`;
             try {
@@ -517,8 +520,7 @@ ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} к�
                 const MIN_STOPS: Record<number, number> = { 30: 1, 60: 2, 120: 3, 180: 4, 240: 5 };
                 const need = MIN_STOPS[minutes] ?? 2;
                 // v38: в сильный мороз и дождь добираем тёплыми местами, а не парками
-                const wc: string[] = (body.weather && Array.isArray(body.weather.conds)) ? body.weather.conds : [];
-                const WALKY = (wc.includes("hardfrost") || wc.includes("rain"))
+                const WALKY = (wxConds.includes("hardfrost") || wxConds.includes("rain"))
                     ? new Set(["cafe", "mall", "museum", "gallery", "library", "historic"])
                     : new Set(["park", "water", "walkstreet", "viewpoint", "historic", "attraction"]);
                 const chosen = new Set(ai.stops.map((s: any) => s.id));
