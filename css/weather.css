@@ -1,0 +1,57 @@
+/* =============================================================
+   v38: ПОГОДА — плашка в маршруте, тёплые точки, эффекты
+   ============================================================= */
+.wx-card {
+    margin: 0 0 12px;
+    padding: 16px 18px 12px;
+    border-radius: 17px;
+    border: 1px solid var(--blue-mid);
+    background: linear-gradient(145deg, #f3f7fb 0%, #e6eef8 100%);
+    color: var(--text);
+}
+.wx-card.wxc-good, .wx-card.wxc-heat { background: linear-gradient(145deg, #fbf8ff 0%, #f1ebfd 100%); border-color: #e3d6fb; }
+.wx-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.wx-temp { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.wx-desc { color: var(--muted); font-size: 15px; }
+.wx-tip { margin: 8px 0 0; font-size: 15px; line-height: 1.45; }
+.wx-src { margin-top: 10px; font-size: 11px; color: var(--muted); opacity: .8; }
+.wx-src a { color: inherit; }
+html[data-theme="dark"] .wx-card { background: linear-gradient(145deg, #152636 0%, #1a2c44 100%); border-color: #26405e; }
+html[data-theme="dark"] .wx-card.wxc-good, html[data-theme="dark"] .wx-card.wxc-heat { background: linear-gradient(145deg, #211a36 0%, #2a1f47 100%); border-color: #3a2c62; }
+
+/* тёплая точка */
+.route-stops .stop-warm {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff1e4;
+    color: #a4520f;
+    font-size: 13px;
+    font-weight: 700;
+}
+html[data-theme="dark"] .route-stops .stop-warm { background: #3a2414; color: #ffb27a; }
+
+/* эффекты поверх экрана маршрута: не мешают нажимать */
+.wx-fx { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.wx-frost {
+    position: absolute; width: min(40vw, 230px); height: min(40vw, 230px);
+    background: radial-gradient(circle at 0 0, rgba(225, 238, 255, .6) 0, rgba(225, 238, 255, .2) 35%, rgba(225, 238, 255, 0) 65%),
+                url("../img/frost.svg") 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 0 2px rgba(140, 170, 220, .55));
+}
+.wx-frost.tl { top: 0; left: 0; }
+.wx-frost.tr { top: 0; right: 0; transform: scaleX(-1); }
+.wx-frost.bl { bottom: 0; left: 0; transform: scaleY(-1); width: min(30vw, 170px); height: min(30vw, 170px); }
+.wx-frost.br { bottom: 0; right: 0; transform: scale(-1, -1); width: min(30vw, 170px); height: min(30vw, 170px); }
+html[data-theme="dark"] .wx-frost { opacity: .55; }
+.wx-drop {
+    position: absolute; top: 0; width: 3px; height: 16px; border-radius: 3px;
+    background: linear-gradient(to bottom, rgba(176, 196, 222, 0), rgba(120, 150, 200, .75));
+}
+.wx-flake {
+    position: absolute; top: 0; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 4px rgba(120, 150, 200, .6);
+}
+html[data-theme="dark"] .wx-flake { box-shadow: 0 0 4px rgba(255, 255, 255, .4); }
+/* иней — за карточками, чтобы не закрывать текст и кнопки */
+.wx-fx.wx-fx-frost { z-index: 1; }

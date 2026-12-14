@@ -297,6 +297,10 @@ const SYSTEM_PROMPT = `Ты — помощник сервиса «ТочкаВс
 11. Если есть строка «НЕДАВНО БЫЛ» — эти места не бери, придумай новую прогулку: человек не должен ходить одним и тем же маршрутом.
 12. Интерес music — это НЕ концерты, арены и концертные залы. Это пешеходные улицы, бульвары и парки, где часто играют уличные музыканты.
    В «why» не обещай, что музыкант точно будет: пиши «здесь часто играют уличные музыканты», а не «послушаешь музыкантов».
+13. Строка «ПОГОДА» (v38) — учитывай её обязательно. Мороз: на улице не больше 20 минут подряд, потом тёплое место
+   (кафе, ТЦ, музей, библиотека), переходы короткие. Сильный мороз: почти всё в помещениях, парки не ставь.
+   Дождь: парки и набережные не ставь, больше крытых мест. Сильный ветер: без набережных, мостов и смотровых.
+   Гололёд: короткие переходы. Хорошая погода: больше парков, набережных и улиц.
 
 Ответ — ТОЛЬКО JSON без пояснений и без \`\`\`:
 {"title": "название прогулки до 5 слов",
@@ -484,7 +488,8 @@ Deno.serve(async (req: Request) => {
 ПАРАМЕТРЫ: время ${minutes >= 60 ? minutes / 60 + " ч" : minutes + " мин"}; бюджет ${params.budget === "any" ? "неважен" : (params.budget ?? 500) + " ₽"}; темп ${params.pace || "смешанный"}; компания ${params.company || "один"}; мероприятие ${params.events || "maybe"}
 ИНТЕРЕСЫ: ${body.friendSurvey ? "я — " + surveyLine(body.survey) + "; друг — " + surveyLine(body.friendSurvey) + " (ГУЛЯЮТ ВДВОЁМ: чаще бери места, которые подходят обоим, и обязательно хотя бы одно место по интересам каждого)" : surveyLine(body.survey)}
 НЕ ЛЮБИТ: ${dislikes || "ничего"}
-НЕДАВНО БЫЛ: ${[...avoid].slice(0, 20).join(", ") || "нигде"}
+НЕДАВНО БЫЛ: ${[...avoid].slice(0, 20).join(", ") || "нигде"}${body.weather && Array.isArray(body.weather.conds) ? `
+ПОГОДА: ${body.weather.temp}°, ощущается как ${body.weather.feels}°${body.weather.desc ? ", " + String(body.weather.desc).slice(0, 40) : ""}; ${(body.weather.conds as string[]).map((c: string) => (({ hardfrost: "сильный мороз", frost: "мороз", cold: "холодно", cool: "прохладно", good: "хорошая погода", rain: "дождь", snow: "снегопад", wind: "сильный ветер", ice: "гололёд", heat: "жара" } as any)[c] || "")).filter(Boolean).join(", ") || "обычная"}` : ""}
 КАНДИДАТЫ:
 ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} км | ${p.cost} ₽ | ${p.tags.join(", ")}`).join("\n")}`;
             try {
@@ -511,7 +516,11 @@ ${cands.map(({ p, d }) => `${p.id} | ${p.kind} | ${p.name} | ${d.toFixed(1)} к�
                 // добор: если модель дала слишком мало остановок — ближайшие места для прогулки (парки, пруды, пешеходные улицы)
                 const MIN_STOPS: Record<number, number> = { 30: 1, 60: 2, 120: 3, 180: 4, 240: 5 };
                 const need = MIN_STOPS[minutes] ?? 2;
-                const WALKY = new Set(["park", "water", "walkstreet", "viewpoint", "historic", "attraction"]);
+                // v38: в сильный мороз и дождь добираем тёплыми местами, а не парками
+                const wc: string[] = (body.weather && Array.isArray(body.weather.conds)) ? body.weather.conds : [];
+                const WALKY = (wc.includes("hardfrost") || wc.includes("rain"))
+                    ? new Set(["cafe", "mall", "museum", "gallery", "library", "historic"])
+                    : new Set(["park", "water", "walkstreet", "viewpoint", "historic", "attraction"]);
                 const chosen = new Set(ai.stops.map((s: any) => s.id));
                 const byId = new Map(cands.map(c => [c.p.id, c.p]));
                 const freeOnly = params.budget === 0 || params.budget === "0";

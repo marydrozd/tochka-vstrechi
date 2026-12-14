@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <!-- v36: скрипты и запросы — только с перечисленных адресов. 'unsafe-inline' нужен из-за onclick в разметке,
          'unsafe-eval' — Яндекс Картам (их шаблоны) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://telegram.org https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; style-src 'self' 'unsafe-inline' https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; img-src 'self' data: blob: https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; font-src 'self' data: https://yastatic.net; connect-src 'self' https://jhaauzgpykbcxljtkaxh.supabase.co wss://jhaauzgpykbcxljtkaxh.supabase.co https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://maps.mail.ru https://routing.openstreetmap.de; frame-src https://yandex.ru https://*.yandex.ru https://telegram.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <meta name="tv-version" content="v37">
-    <!-- TV_VERSION = 'v37' (по этой строке старые копии сайта понимают, что вышло обновление) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://telegram.org https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; style-src 'self' 'unsafe-inline' https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; img-src 'self' data: blob: https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; font-src 'self' data: https://yastatic.net; connect-src 'self' https://api.open-meteo.com https://jhaauzgpykbcxljtkaxh.supabase.co wss://jhaauzgpykbcxljtkaxh.supabase.co https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://maps.mail.ru https://routing.openstreetmap.de; frame-src https://yandex.ru https://*.yandex.ru https://telegram.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="tv-version" content="v38">
+    <!-- TV_VERSION = 'v38' (по этой строке старые копии сайта понимают, что вышло обновление) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
     /* v35: тема до отрисовки — «как на телефоне», если человек не выбрал сам */
@@ -61,10 +61,11 @@
 
     <title>Точка встречи</title>
 
-    <link rel="stylesheet" href="css/app.css?v=37">
-    <link rel="stylesheet" href="css/v34.css?v=37">
-    <link rel="stylesheet" href="css/v35-dark.css?v=37">
-    <link rel="stylesheet" href="css/v37.css?v=37">
+    <link rel="stylesheet" href="css/app.css?v=38">
+    <link rel="stylesheet" href="css/v34.css?v=38">
+    <link rel="stylesheet" href="css/v35-dark.css?v=38">
+    <link rel="stylesheet" href="css/v37.css?v=38">
+    <link rel="stylesheet" href="css/weather.css?v=38">
     <!-- v37: соединения с базой и библиотекой открываем сразу, библиотеку качаем параллельно со стилями -->
     <link rel="preconnect" href="https://jhaauzgpykbcxljtkaxh.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -132,7 +133,7 @@
     <div class="drawer-sep"></div>
     <button class="drawer-item logout" onclick="logout()"><span class="ic">↩</span>Выйти</button>
 
-    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 14 дек · v37</span></div>
+    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 14 дек · v38</span></div>
 </aside>
 
 
@@ -1948,6 +1949,9 @@
                 Подобрали места по интересам и сохранили прогулку в «Мои маршруты».
             </p>
 
+            <!-- v38: погода на время прогулки -->
+            <div class="wx-card" id="wxCard" hidden role="note"></div>
+
             <div class="profile-card">
                 <div class="profile-title">Куда идём</div>
                 <ol class="route-stops" id="routeStops"></ol>
@@ -2366,22 +2370,23 @@
     </div>
 </div>
 
-<script src="config.js?v=37"></script>
+<script src="config.js?v=38"></script>
 
-<script src="js/core.js?v=37"></script>
-<script src="js/engine-demo.js?v=37"></script>
-<script src="js/engine-supabase.js?v=37"></script>
-<script src="js/auth.js?v=37"></script>
-<script src="js/profile.js?v=37"></script>
-<script src="js/walk-setup.js?v=37"></script>
-<script src="js/places.js?v=37"></script>
-<script src="js/route.js?v=37"></script>
-<script src="js/nav.js?v=37"></script>
-<script src="js/walks.js?v=37"></script>
-<script src="js/meet.js?v=37"></script>
-<script src="js/invites.js?v=37"></script>
-<script src="js/my-places.js?v=37"></script>
-<script src="js/init.js?v=37"></script>
+<script src="js/core.js?v=38"></script>
+<script src="js/weather.js?v=38"></script>
+<script src="js/engine-demo.js?v=38"></script>
+<script src="js/engine-supabase.js?v=38"></script>
+<script src="js/auth.js?v=38"></script>
+<script src="js/profile.js?v=38"></script>
+<script src="js/walk-setup.js?v=38"></script>
+<script src="js/places.js?v=38"></script>
+<script src="js/route.js?v=38"></script>
+<script src="js/nav.js?v=38"></script>
+<script src="js/walks.js?v=38"></script>
+<script src="js/meet.js?v=38"></script>
+<script src="js/invites.js?v=38"></script>
+<script src="js/my-places.js?v=38"></script>
+<script src="js/init.js?v=38"></script>
 
 <!-- v30.3: подсказка для айфона «Добавь на экран Домой» -->
 <div class="a2hs" id="a2hs" role="dialog" aria-label="Добавить на экран Домой">
@@ -2392,9 +2397,9 @@
     </div>
     <button class="a2hs-close" id="a2hsClose" type="button" aria-label="Закрыть">×</button>
 </div>
-<script src="js/a2hs.js?v=37"></script>
+<script src="js/a2hs.js?v=38"></script>
 
-<script src="js/v35.js?v=37"></script>
-<script src="js/v37.js?v=37"></script>
+<script src="js/v35.js?v=38"></script>
+<script src="js/v37.js?v=38"></script>
 </body>
 </html>

@@ -26,7 +26,8 @@ function placeAllowed(pl, stops, prefs) {
     if (c === "museum" && !prefs.museums) return false;        // музеи и галереи — только если отмечены «Выставки и музеи»
     if (c && stops.some(st => cultureKind(st))) return false;  // и всего одно такое место на прогулку
     if (pl.kind === "church" && (!prefs.dark || stops.some(st => st.kind === "church"))) return false;   // храм — любителям атмосферы, один
-    if (pl.kind === "library" && !(pl.tags || []).includes("atmo")) return false;
+    // v38: обычная библиотека — только в холод, как место погреться
+    if (pl.kind === "library" && !(pl.tags || []).includes("atmo") && !(wxCold() || wxHas("cold") || wxHas("rain"))) return false;
     return true;
 }
 
@@ -609,6 +610,9 @@ async function showRoute(walk) {
     const subtitle = document.getElementById("routeSubtitle");
     subtitle.textContent = "";
     delete subtitle.dataset.routeNote;
+    renderWxCard(null);                       // v38: погода — заново для каждого маршрута
+    wxStopFx();
+    tvWx = savedRoute ? (savedRoute.weather || null) : null;
 
     let ymaps;
     try {
@@ -661,8 +665,10 @@ async function showRoute(walk) {
             return;
         }
 
-        await loadRecent();
+        // v38: погода на время прогулки (не дольше 3 секунд; не пришла — строим как раньше)
+        const [, wx] = await Promise.all([loadRecent(), tvWeatherFor(start, Number(p.time))]);
         if (token !== routeToken) return;
+        tvWx = wx;
 
         // 3+ часа с метро — гуляем в нескольких районах
         if (walk.kind !== "quick" && isMultiParams(p)) {
@@ -718,10 +724,15 @@ async function showRoute(walk) {
         stops = null;
         if (server && server.ai && server.ai.stops && server.ai.stops.length) {
             stops = stopsFromAI(planWalk, start, pool, server.ai);
+            // v38: нейросеть пока не знает про погоду — если её маршрут слишком «уличный» для мороза или дождя, считаем сами
+            if (stops && !wxFitsStops(start, stops, ({ calm: 4, mixed: 4.5, active: 5 }[(planWalk.params || {}).pace] || 4.5) / 60)) stops = null;
             if (stops) aiInfo = { title: server.ai.title || "", comment: stops.trimmed ? "" : (server.ai.comment || "") };
         }
         if (!stops) stops = pickStops(planWalk, start, pool);
-        if (!stops.length) stops = pickStops(planWalk, start, pool, true);   // ничего? пробуем чуть дальше
+        if (!stops.length || (tvWx && stops.length < 2)) {                  // ничего? пробуем чуть дальше
+            const wider = pickStops(planWalk, start, pool, true);
+            if (wider.length > stops.length) { stops = wider; aiInfo = null; }
+        }
         // v32: место встречи само по себе не остановка
         if (p.meet) for (let k = stops.length - 1; k >= 0; k--) if (kmBetween(stops[k].at, start) < 0.12) stops.splice(k, 1);
         balanceForTwo(planWalk, start, stops, pool);                        // v32: у каждого хотя бы одно своё место
@@ -740,6 +751,7 @@ async function showRoute(walk) {
         coffeeEarly(planWalk, start, stops);
         fitTime(planWalk, start, stops);
         labelForTwo(p, stops);
+        wxMarkWarm(stops);
         stops.trimmed = trimmed;
         if (trip) Object.assign(stops.plan, { trip, budget: walkBudget(p) });
         // v36.1: коды ошибок пользователю не показываем — они уходят в client_errors (CL-PW).
@@ -756,7 +768,7 @@ async function showRoute(walk) {
         // новая прогулка → сохраняем вместе с маршрутом
         if (walk.draft && stops.length) {
             try {
-                const saved = await persistWalk(walk, { v: 1, start, stops: stops.slice(), plan: stops.plan, ai: aiInfo, trip });
+                const saved = await persistWalk(walk, { v: 1, start, stops: stops.slice(), plan: stops.plan, ai: aiInfo, trip, weather: tvWx || null });
                 if (currentRouteWalk === walk) { if (walk._footLine) saved._footLine = walk._footLine; currentRouteWalk = saved; savePathIfReady(saved); }
                 walk = saved;
                 if (p.pendingInviteId) completeSelfInvite(saved, stops);
@@ -775,6 +787,8 @@ async function showRoute(walk) {
         (p.friendUsername ? "@" + p.friendUsername : "другу") + " ≈ " + p.meet.friend + " мин" + (p.meet.real ? " (по Яндекс Картам)" : "") + "." + routeNote;
     tvRouteStart = start;
     renderStops(startLabel, stops, trip);
+    renderWxCard(tvWx);
+    wxStartFx(tvWx);
     renderInviteCard(walk, start, stops);
     if (trip && trip.from) fillTripHow(ymaps, trip);
 
@@ -954,12 +968,14 @@ async function buildMultiRoute(ymaps, walk, home, chain, token) {
             stops = stopsFromAI(lw, t.at, freshPool, server.ai);
             if (stops) stops = stops.filter(st => !used.has(String(st.name).toLowerCase()));
             if (stops && !stops.length) stops = null;
+            if (stops && !wxFitsStops(t.at, stops, ({ calm: 4, mixed: 4.5, active: 5 }[p.pace] || 4.5) / 60)) stops = null;   // v38
             if (stops && !aiInfo && server.ai.comment) aiInfo = { title: server.ai.title || "", comment: "" };
         }
         if (!stops) stops = pickStops(lw, t.at, freshPool);
         if (!stops.length) stops = pickStops(lw, t.at, freshPool, true);
         if (i === paidLeg) addPaidStop(lw, t.at, stops, freshPool);
         fitTime(lw, t.at, stops);
+        wxMarkWarm(stops);
         if (server && server.errors) server.errors.filter(e => /^PW-A/.test(e)).forEach(e => errors.push(e));
         stops.forEach(st => { used.add(String(st.name).toLowerCase()); });
         legs.push({ station: t.station, about: t.about, at: t.at, minutes: t.minutes, pool: freshPool, stops: stops.slice(), walk: lw });
@@ -1001,6 +1017,7 @@ async function buildMultiRoute(ymaps, walk, home, chain, token) {
         trip: { station: chain[0].station, about: chain[0].about, at: chain[0].at, minutes: chain[0].minutes, fare, from: home } };
     route.note = mustNote;
     route.errors = errors;
+    route.weather = tvWx || null;
     return route;
 }
 
@@ -1012,7 +1029,7 @@ async function showMultiRoute(ymaps, walk, route, startLabel, token, isSaved) {
 
     if (!isSaved && walk.draft) {
         try {
-            const toSave = { v: 2, start: route.start, stops: stops.slice(), plan: route.plan, ai: route.ai, legs, trip: route.trip };
+            const toSave = { v: 2, start: route.start, stops: stops.slice(), plan: route.plan, ai: route.ai, legs, trip: route.trip, weather: route.weather || null };
             const saved = await persistWalk(walk, toSave);
             if (currentRouteWalk === walk) currentRouteWalk = saved;
         } catch (err) {
@@ -1023,6 +1040,9 @@ async function showMultiRoute(ymaps, walk, route, startLabel, token, isSaved) {
 
     tvRouteStart = route.start;
     renderStops(startLabel, stops, route.trip, legs);
+    tvWx = route.weather || null;
+    renderWxCard(tvWx);
+    wxStartFx(tvWx);
     legs.forEach((l, i) => { if (l.from) fillTripHow(ymaps, { ...l, station: l.station }, "tripHowSteps" + i); });
 
     const ya = document.getElementById("routeYaLink");

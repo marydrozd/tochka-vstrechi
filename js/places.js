@@ -195,7 +195,9 @@ function osmKind(t) {
         return { tags: ["architecture", "dark"], cost: 0, note: "Красивый храм", kind: "church" };
     if (t.historic)
         return { tags: ["architecture", "classic", "atmo"], cost: 0, note: "Старая усадьба", kind: "historic" };
-    if (t.amenity === "library") return null;      // обычные районные библиотеки не берём — только атмосферные из подборки
+    // v38: обычная библиотека — только как «тёплая точка» в мороз (placeAllowed)
+    if (t.amenity === "library")
+        return { tags: ["quiet", "warm"], cost: 0, note: "Библиотека", kind: "library" };
     if (t.amenity === "cinema")
         return { tags: ["pop-culture"], cost: 500, note: "Кинотеатр", kind: "cinema" };
     if (t.amenity === "theatre")
@@ -220,7 +222,7 @@ async function fetchNearbyPlaces(start, radiusKm) {
     const bb = `(${f(start[0] - dLat)},${f(start[1] - dLon)},${f(start[0] + dLat)},${f(start[1] + dLon)})`;
 
     // готовый ответ для этой точки уже есть? (храним сутки)
-    const cacheKey = "tv_osm2_" + bb;
+    const cacheKey = "tv_osm3_" + bb;      // v38: теперь с библиотеками
     try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
         if (cached && Date.now() - cached.t < 864e5) return cached.places;
@@ -486,7 +488,7 @@ function stopInfo(pl, alloc) {
         return { dwell: 45, spend: pl.cost || 400, todo: "Билет ≈ " + (pl.cost || 400) + " ₽" };
     if (k === "theatre") return { dwell: 10, spend: 0, todo: "Посмотреть афишу" };
     if (k === "gallery") return { dwell: 30, spend: 0, todo: "Заглянуть на выставку" };
-    if (k === "library") return { dwell: 20, spend: 0, todo: "Посидеть с книгой" };
+    if (k === "library") return { dwell: 20, spend: 0, todo: t.includes("atmo") ? "Посидеть с книгой" : "Погреться, посидеть с книгой" };
     if (k === "water") return { dwell: 15, spend: 0, todo: "Посидеть у воды на лавочке" };
     if (k === "walkstreet") return { dwell: 10, spend: 0, todo: "Прогуляться по улице" };
     if (k === "park" || t.includes("nature")) return { dwell: 20, spend: 0, todo: "Погулять по аллеям, отдохнуть на лавочке" };
@@ -547,6 +549,7 @@ function pickStops(walk, start, pool, relaxed) {
             s += QUIET_BONUS[place.kind] || 0;
             if ((place.tags || []).some(t => t === "crowded" || t === "noisy")) s -= 1.5;
         }
+        s += wxScore(place);                                        // v38: погода
         return s;
     };
     const kindOf = x => x.kind || (x.tags || [])[0];
@@ -555,6 +558,8 @@ function pickStops(walk, start, pool, relaxed) {
     const used = new Set();
     let here = start;
     let timeUsed = 0, spent = 0, walkMin = 0;
+    const lim = wxLimits();          // v38: сколько можно быть на улице подряд и какой длины переходы
+    let outRun = 0;
     const maxStops = baseStops + 2;
 
     while (stops.length < maxStops) {
@@ -578,6 +583,9 @@ function pickStops(walk, start, pool, relaxed) {
 
             const info0 = stopInfo(pl, alloc);
             const info = { ...info0, dwell: Math.max(5, Math.round(info0.dwell * (info0.spend > 0 ? Math.max(0.8, dwellScale) : dwellScale))) };
+            const indoor = wxIndoor(pl);
+            if (lim && !indoor && lim.outdoorDwell < 1) info.dwell = Math.max(5, Math.round(info.dwell * lim.outdoorDwell));
+            if (!wxAllowed(pl)) return;
             if (info.spend > budget - spent) return;                        // не по карману
             if (!placeAllowed(pl, stops, prefs)) return;                    // музеи, арт-объекты, храмы — по интересам и по одному
             if (info.spend > 0 && slotsLeft === 0 && info.spend > (budget - spent) * 0.5) return;
@@ -586,6 +594,10 @@ function pickStops(walk, start, pool, relaxed) {
             if (d < (relaxed ? 0.05 : 0.15)) return;
             const legMin = (d * detour) / speed;
             if (legMin + info.dwell > left + (relaxed ? 15 : 5)) return;   // не успеваем
+            if (lim) {                                                      // v38: погода
+                if (legMin > lim.maxLeg + (relaxed ? 6 : 0)) return;
+                if (outRun + legMin + (indoor ? 0 : info.dwell) > lim.maxOutdoor + (relaxed ? 10 : 0)) return;
+            }
 
             if (p.meet && kmBetween(start, pl.at) < 0.12) return;      // v32: место встречи — не остановка
             let value = score(pl);
@@ -607,6 +619,7 @@ function pickStops(walk, start, pool, relaxed) {
 
         if (!best) break;
         used.add(best.name);
+        outRun = wxIndoor(best) ? 0 : outRun + bestLeg + bestInfo.dwell;
         timeUsed += bestLeg + bestInfo.dwell;
         walkMin += bestLeg;
         spent += bestInfo.spend;
@@ -750,6 +763,7 @@ function renderStops(startName, stops, trip, legs) {
     stops.forEach(s => {
         const info = stopInfo(s);
         add(s.name, s.why ? s.note + " · " + s.why : s.note, null, info.todo, true, info.dwell, undefined, s.who);
+        if (s.warm) wxWarmBadge(ol.lastElementChild);
     });
 }
 
@@ -820,6 +834,7 @@ function renderLegs(ol, add, stops, legs) {
         legStops.forEach(s => {
             const info = stopInfo(s);
             add(s.name, s.why ? s.note + " · " + s.why : s.note, null, info.todo, true, info.dwell, i);
+            if (s.warm) wxWarmBadge(ol.lastElementChild);
         });
     });
 }
@@ -839,6 +854,8 @@ async function askServer(walk, start, osmPlaces) {
             survey: currentUser && currentUser.survey,
             friendSurvey: p.friendSurvey || null,
             radiusKm: walkRadiusKm(walk) * 3,
+            // v38: погода — нейросеть учтёт её, когда на сервере выйдет обновление plan-walk
+            weather: tvWx ? { conds: tvWx.conds, temp: tvWx.temp, feels: tvWx.feels, desc: tvWx.desc } : null,
             // места из недавних прогулок — нейросеть постарается их не повторять
             avoid: [...recentNames].slice(0, 40),
             // места из OpenStreetMap, которые браузер уже нашёл (у них нет id — дадим)
