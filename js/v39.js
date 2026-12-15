@@ -33,3 +33,30 @@
         logo.classList.remove("tv-hop"); void logo.offsetWidth; logo.classList.add("tv-hop");
     });
 })();
+
+/* v39: «Готово» с пропущенным вопросом больше не кидает наверх страницы.
+   Показываем подсказку и плавно едем к вопросу, который пропущен, он мигает рамкой. */
+(function () {
+    if (typeof builderError !== "function") return;
+    function missingCard() {
+        const d = (typeof walkDraft !== "undefined" && walkDraft) || {};
+        const field = !d.company ? "company"
+            : d.company === "person" && !d.personMode ? "personMode"
+            : !d.time ? "time" : !d.budget ? "budget" : !d.pace ? "pace" : !d.events ? "events" : null;
+        let el = field && document.querySelector('#walkBuilder [data-field="' + field + '"]');
+        if (!el && !document.getElementById("builderStart").value.trim()) el = document.getElementById("builderStart");
+        if (!el && d.company === "person") el = document.getElementById("friendFrom") || document.getElementById("personBlock");
+        return el ? (el.closest(".q-card") || el) : null;
+    }
+    builderError = function (text) {
+        showMsg("builderMsg", text);
+        const card = missingCard();
+        if (!card) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        toast(text);
+        const t = document.getElementById("tvToast");          // над нижней панелью с кнопкой «Готово»
+        if (t) { t.style.bottom = "120px"; clearTimeout(t._b); t._b = setTimeout(() => { t.style.bottom = ""; }, 3500); }
+        card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+        card.classList.remove("tv-need"); void card.offsetWidth; card.classList.add("tv-need");
+        setTimeout(() => card.classList.remove("tv-need"), 1800);
+    };
+})();

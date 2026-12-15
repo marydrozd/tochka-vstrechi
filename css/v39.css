@@ -54,3 +54,8 @@ input, textarea, select { transition: border-color .2s ease, box-shadow .2s ease
     .count-badge.tv-bump, .drawer-badge.tv-bump, .logo.tv-hop .logo-mark, .drawer-item:hover .ic { animation: none !important; }
     .tv-ripple { display: none; }
 }
+
+/* пропущенный вопрос мигает рамкой */
+.q-card.tv-need { animation: tvNeed 1.6s ease; }
+@keyframes tvNeed { 0%, 100% { box-shadow: 0 0 0 0 rgba(106, 53, 210, 0); } 20%, 60% { box-shadow: 0 0 0 4px rgba(106, 53, 210, .45); } 40% { box-shadow: 0 0 0 2px rgba(106, 53, 210, .2); } }
+@media (prefers-reduced-motion: reduce) { .q-card.tv-need { animation: none; outline: 3px solid var(--purple); } }
