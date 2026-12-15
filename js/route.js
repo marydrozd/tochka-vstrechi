@@ -499,6 +499,7 @@ async function persistWalk(walk, route) {
     const params = route ? { ...walk.params, route } : walk.params;
     const saved = await auth.addWalk({ kind: walk.kind, title: walk.title, params, key: walk.key });
     updateWalksCount();
+    if (route && typeof achCheck === "function") setTimeout(achCheck, 1500);    // v39: достижения — когда маршрут уже на экране
     return saved;
 }
 
@@ -751,7 +752,7 @@ async function showRoute(walk) {
         coffeeEarly(planWalk, start, stops);
         fitTime(planWalk, start, stops);
         labelForTwo(p, stops);
-        wxMarkWarm(stops);
+        wxMarkWarm(stops, Number(p.time) || 60);
         stops.trimmed = trimmed;
         if (trip) Object.assign(stops.plan, { trip, budget: walkBudget(p) });
         // v36.1: коды ошибок пользователю не показываем — они уходят в client_errors (CL-PW).
@@ -787,7 +788,7 @@ async function showRoute(walk) {
         (p.friendUsername ? "@" + p.friendUsername : "другу") + " ≈ " + p.meet.friend + " мин" + (p.meet.real ? " (по Яндекс Картам)" : "") + "." + routeNote;
     tvRouteStart = start;
     renderStops(startLabel, stops, trip);
-    renderWxCard(tvWx);
+    renderWxCard(tvWx, stops);
     wxStartFx(tvWx);
     renderInviteCard(walk, start, stops);
     if (trip && trip.from) fillTripHow(ymaps, trip);
@@ -975,7 +976,7 @@ async function buildMultiRoute(ymaps, walk, home, chain, token) {
         if (!stops.length) stops = pickStops(lw, t.at, freshPool, true);
         if (i === paidLeg) addPaidStop(lw, t.at, stops, freshPool);
         fitTime(lw, t.at, stops);
-        wxMarkWarm(stops);
+        wxMarkWarm(stops, Number((lw.params || {}).time) || 60);
         if (server && server.errors) server.errors.filter(e => /^PW-A/.test(e)).forEach(e => errors.push(e));
         stops.forEach(st => { used.add(String(st.name).toLowerCase()); });
         legs.push({ station: t.station, about: t.about, at: t.at, minutes: t.minutes, pool: freshPool, stops: stops.slice(), walk: lw });
@@ -1041,7 +1042,7 @@ async function showMultiRoute(ymaps, walk, route, startLabel, token, isSaved) {
     tvRouteStart = route.start;
     renderStops(startLabel, stops, route.trip, legs);
     tvWx = route.weather || null;
-    renderWxCard(tvWx);
+    renderWxCard(tvWx, stops);
     wxStartFx(tvWx);
     legs.forEach((l, i) => { if (l.from) fillTripHow(ymaps, { ...l, station: l.station }, "tripHowSteps" + i); });
 

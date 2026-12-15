@@ -763,7 +763,7 @@ function renderStops(startName, stops, trip, legs) {
     stops.forEach(s => {
         const info = stopInfo(s);
         add(s.name, s.why ? s.note + " · " + s.why : s.note, null, info.todo, true, info.dwell, undefined, s.who);
-        if (s.warm) wxWarmBadge(ol.lastElementChild);
+        if (s.warm || s.cozy) wxWarmBadge(ol.lastElementChild, !s.warm);
     });
 }
 
@@ -834,7 +834,7 @@ function renderLegs(ol, add, stops, legs) {
         legStops.forEach(s => {
             const info = stopInfo(s);
             add(s.name, s.why ? s.note + " · " + s.why : s.note, null, info.todo, true, info.dwell, i);
-            if (s.warm) wxWarmBadge(ol.lastElementChild);
+            if (s.warm || s.cozy) wxWarmBadge(ol.lastElementChild, !s.warm);
         });
     });
 }

@@ -8,8 +8,8 @@
 
 // условия по порядку важности: первые два попадают в совет
 const WX = {
-    hardfrost: { label: "сильный мороз", tip: "Сегодня очень холодно! Надень всё самое тёплое: шапку, варежки и шарф на лицо. Гуляем в основном внутри." },
-    frost:     { label: "мороз",         tip: "Оденься очень тепло, чтобы не заболеть. Мы добавили места, где можно погреться." },
+    hardfrost: { label: "сильный мороз", tip: "Сегодня очень холодно! Надень всё самое тёплое: шапку, варежки и шарф на лицо." },
+    frost:     { label: "мороз",         tip: "Оденься очень тепло, чтобы не заболеть." },
     ice:       { label: "гололёд",       tip: "Очень скользко, пожалуйста, будь осторожнее, чтобы не упасть." },
     snow:      { label: "снегопад",      tip: "Не забудь про капюшон или шапку, чтобы не промокнуть. Снег будет красивый." },
     rain:      { label: "дождь",         tip: "Возьми зонтик и непромокаемую обувь." },
@@ -188,14 +188,39 @@ function wxFitsStops(start, stops, speed) {
     return true;
 }
 
-// отметить тёплые точки в готовом маршруте
-function wxMarkWarm(stops) {
-    if (!wxCold() && !wxHas("cold")) return;
+// v39: в холод — отметить тёплые точки и дать посидеть в кофейне подольше.
+// minutes — сколько человек хотел гулять: дольше этого остановки не растягиваем.
+// Тёплые точки ставим только если они правда нашлись рядом, ничего не обещаем зря.
+const WX_COZY_FOOD = new Set(["cafe", "fast_food", "restaurant"]);
+function wxIsCozy(st) { return WX_COZY_FOOD.has(st.kind); }
+function wxMarkWarm(stops, minutes) {
+    if (!tvWx || (!wxCold() && !wxHas("cold"))) return;
     stops.forEach(st => { if (WX_WARM_FREE.has(st.kind) && !st.spend) st.warm = true; });
+    const extra = wxHas("hardfrost") ? 20 : wxHas("frost") ? 15 : 10;
+    const plan = stops.plan;
+    let room = Infinity;
+    if (plan && minutes) room = Math.max(0, minutes - (plan.walkMin || 0) - (plan.dwell || 0));
+    stops.forEach(st => {
+        if (!wxIsCozy(st) || st.cozy) return;
+        st.cozy = true;
+        const add = Math.min(extra, room);
+        if (add >= 5) { st.dwell += add; room -= add; if (plan) { plan.dwell = (plan.dwell || 0) + add; plan.minutes = (plan.minutes || 0) + add; } }
+    });
+}
+
+// что сказать про тепло: есть бесплатные тёплые места / есть кофейня / ничего нет
+function wxWarmLine(snap, stops) {
+    if (!snap || !stops) return "";
+    const c = snap.conds || [];
+    if (!c.some(x => x === "cold" || x === "frost" || x === "hardfrost")) return "";
+    if (stops.some(st => st.warm)) return "Мы добавили места, где можно погреться.";
+    if (stops.some(st => st.cozy || wxIsCozy(st))) return "Если станет холодно, в кофейне можно посидеть подольше.";
+    if (c.includes("cold")) return "";
+    return "Тёплых мест рядом почти нет, поэтому прогулку сделали покороче. Если замёрзнешь, лучше закончить пораньше.";
 }
 
 /* ---------- плашка с погодой ---------- */
-function renderWxCard(snap) {
+function renderWxCard(snap, stops) {
     const card = document.getElementById("wxCard");
     if (!card) return;
     if (!snap) { card.hidden = true; card.innerHTML = ""; return; }
@@ -204,6 +229,8 @@ function renderWxCard(snap) {
     if (snap.feels !== snap.temp) bits.push("ощущается как " + deg(snap.feels));
     if (snap.desc) bits.push(snap.desc);
     const tips = snap.conds.slice(0, 2).map(c => WX[c] && WX[c].tip).filter(Boolean);
+    const warmLine = wxWarmLine(snap, stops);
+    if (warmLine) tips.push(warmLine);
     card.className = "wx-card " + (snap.conds[0] ? "wxc-" + snap.conds[0] : "");
     card.innerHTML = '<div class="wx-main"><span class="wx-temp"></span><span class="wx-desc"></span></div>' +
         tips.map(() => '<p class="wx-tip"></p>').join("") +
@@ -277,14 +304,14 @@ function wxStartFx(snap) {
     }
 }
 
-// значок «тёплое место» у остановки
-function wxWarmBadge(li) {
+// значок «тёплое место» у остановки (cozy — кофейня, где можно посидеть подольше)
+function wxWarmBadge(li, cozy) {
     if (!li) return;
     let badges = li.querySelector(".stop-badges");
     if (!badges) { badges = document.createElement("div"); badges.className = "stop-badges"; li.appendChild(badges); }
     const b = document.createElement("span");
     b.className = "stop-warm";
-    b.textContent = "погреться бесплатно";
+    b.textContent = cozy ? "можно посидеть подольше" : "погреться бесплатно";
     badges.prepend(b);
 }
 
