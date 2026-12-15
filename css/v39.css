@@ -1,0 +1,56 @@
+/* =============================================================
+   v39: мелкие приятные анимации. Всё выключается при «уменьшить движение».
+   ============================================================= */
+
+/* кнопки: мягко «нажимаются», от пальца расходится круг */
+.btn-primary, .btn-secondary { position: relative; overflow: hidden; transition: transform .16s ease, box-shadow .2s ease, background-color .2s ease; }
+.btn-primary:active, .btn-secondary:active { transform: scale(.97); }
+.tv-ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255, 255, 255, .45); transform: scale(0); animation: tvRipple .55s ease-out forwards; }
+.btn-secondary .tv-ripple { background: rgba(106, 53, 210, .18); }
+@keyframes tvRipple { to { transform: scale(1); opacity: 0; } }
+
+/* выбранный вариант в опросе чуть «подпрыгивает» */
+.option.selected { animation: tvChoose .32s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tvChoose { 0% { transform: scale(.98); } 60% { transform: scale(1.012); } 100% { transform: none; } }
+
+/* остановки маршрута появляются по очереди, номера «выпрыгивают» */
+.route-stops li { animation: tvStopIn .42s cubic-bezier(.2, .8, .3, 1) both; }
+.route-stops li::before { animation: tvNum .42s cubic-bezier(.3, 1.7, .5, 1) both; animation-delay: inherit; }
+.route-stops li:nth-child(2) { animation-delay: .06s; } .route-stops li:nth-child(3) { animation-delay: .12s; }
+.route-stops li:nth-child(4) { animation-delay: .18s; } .route-stops li:nth-child(5) { animation-delay: .24s; }
+.route-stops li:nth-child(6) { animation-delay: .3s; }  .route-stops li:nth-child(n+7) { animation-delay: .36s; }
+@keyframes tvStopIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tvNum { from { transform: scale(.3); } to { transform: none; } }
+
+/* значки «погреться» и «посидеть подольше» тихо светятся */
+.route-stops .stop-warm { animation: tvWarm 2.8s ease-in-out 1s 2; }
+@keyframes tvWarm { 50% { box-shadow: 0 0 0 5px rgba(255, 166, 77, .18); } }
+
+/* счётчики в меню «подпрыгивают», когда число меняется */
+.count-badge.tv-bump, .drawer-badge.tv-bump { animation: tvBump .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes tvBump { 0% { transform: scale(.6); } 100% { transform: none; } }
+
+/* пункты меню: значок покачивается при наведении */
+@media (hover: hover) {
+    .drawer-item:hover .ic { animation: tvWiggle .5s ease; }
+    .back-link:hover { transform: translateX(-3px); }
+}
+.back-link { transition: transform .2s ease, color .2s ease; }
+@keyframes tvWiggle { 30% { transform: rotate(-10deg) scale(1.08); } 60% { transform: rotate(8deg); } 100% { transform: none; } }
+
+/* метка в логотипе подпрыгивает при нажатии */
+.logo .logo-mark { transition: transform .2s ease; transform-origin: 50% 100%; }
+.logo.tv-hop .logo-mark { animation: tvHop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tvHop { 30% { transform: translateY(-6px) scaleY(1.06); } 60% { transform: translateY(0) scale(1.05, .92); } 100% { transform: none; } }
+
+/* всплывающая подсказка — с пружинкой */
+.tv-toast { transition: opacity .25s ease, transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+
+/* поля ввода: мягкая подсветка при фокусе */
+input, textarea, select { transition: border-color .2s ease, box-shadow .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    .option.selected, .route-stops li, .route-stops li::before, .route-stops .stop-warm,
+    .count-badge.tv-bump, .drawer-badge.tv-bump, .logo.tv-hop .logo-mark, .drawer-item:hover .ic { animation: none !important; }
+    .tv-ripple { display: none; }
+}
