@@ -9,9 +9,10 @@
 .btn-secondary .tv-ripple { background: rgba(106, 53, 210, .18); }
 @keyframes tvRipple { to { transform: scale(1); opacity: 0; } }
 
-/* выбранный вариант в опросе чуть «подпрыгивает» */
-.option.selected { animation: tvChoose .32s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes tvChoose { 0% { transform: scale(.98); } 60% { transform: scale(1.012); } 100% { transform: none; } }
+/* варианты ответов «подпрыгивают» при нажатии (это делает v35.js).
+   На iPhone после такого прыжка у карточки оставались куски старой серой рамки
+   (Safari перерисовывал не всю карточку). Отдельный слой для каждой карточки это лечит. */
+.option, .chip, .tag-pick { will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 
 /* остановки маршрута появляются по очереди, номера «выпрыгивают» */
 .route-stops li { animation: tvStopIn .42s cubic-bezier(.2, .8, .3, 1) both; }
@@ -50,7 +51,7 @@
 input, textarea, select { transition: border-color .2s ease, box-shadow .2s ease; }
 
 @media (prefers-reduced-motion: reduce) {
-    .option.selected, .route-stops li, .route-stops li::before, .route-stops .stop-warm,
+    .route-stops li, .route-stops li::before, .route-stops .stop-warm,
     .count-badge.tv-bump, .drawer-badge.tv-bump, .logo.tv-hop .logo-mark, .drawer-item:hover .ic { animation: none !important; }
     .tv-ripple { display: none; }
 }
@@ -59,3 +60,28 @@ input, textarea, select { transition: border-color .2s ease, box-shadow .2s ease
 .q-card.tv-need { animation: tvNeed 1.6s ease; }
 @keyframes tvNeed { 0%, 100% { box-shadow: 0 0 0 0 rgba(106, 53, 210, 0); } 20%, 60% { box-shadow: 0 0 0 4px rgba(106, 53, 210, .45); } 40% { box-shadow: 0 0 0 2px rgba(106, 53, 210, .2); } }
 @media (prefers-reduced-motion: reduce) { .q-card.tv-need { animation: none; outline: 3px solid var(--purple); } }
+
+/* v39.1: «Другое» в меню */
+.drawer-more {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    margin-top: 6px; padding: 12px 14px; border: 0; border-radius: 14px; background: none;
+    font: inherit; font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.drawer-more:hover { background: var(--lilac); color: var(--purple); }
+.drawer-more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.drawer-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.drawer-more-list { display: grid; gap: 2px; padding: 0 0 6px 14px; margin-left: 14px; border-left: 2px solid var(--border); }
+.drawer-more-list[hidden] { display: none; }
+.drawer-sub {
+    text-align: left; padding: 10px 12px; border: 0; border-radius: 12px; background: none;
+    font: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer;
+}
+.drawer-sub:hover, .drawer-sub:focus-visible { background: var(--lilac); color: var(--purple); }
+
+/* v39.1: настройки в профиле */
+.settings-title { margin-top: 30px; }
+.settings-card { margin-top: 12px; padding: 18px 20px; border: 1px solid var(--border); border-radius: 20px; background: var(--white); }
+html[data-theme="dark"] .settings-card { background: #1b1729; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.settings-row .lbl { font-weight: 700; font-size: 16px; }
+.settings-row .theme-seg { min-width: 240px; max-width: 380px; }

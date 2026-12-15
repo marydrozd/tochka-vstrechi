@@ -94,7 +94,7 @@
     // плашка: один раз, если тёмная тема включилась сама по настройке телефона
     const note = document.createElement("div");
     note.className = "tv-note"; note.setAttribute("role", "status");
-    note.innerHTML = '<p><b>Тёмная тема, как на телефоне</b><span>Поменять можно в меню → «Тема».</span></p><button type="button">Понятно</button>';
+    note.innerHTML = '<p><b>Тёмная тема, как на телефоне</b><span>Поменять можно в профиле → «Настройки».</span></p><button type="button">Понятно</button>';
     document.body.appendChild(note);
     function hideNote() { note.classList.remove("show"); ls.set("tv_theme_note", "1"); }
     note.querySelector("button").addEventListener("click", () => { buzz(8); hideNote(); });

@@ -60,3 +60,28 @@
         setTimeout(() => card.classList.remove("tv-need"), 1800);
     };
 })();
+
+/* v39.1: меню короче — редкие пункты в «Другое», тема — в профиле, в «Настройках» */
+function toggleDrawerMore(force) {
+    const btn = document.getElementById("drawerMore"), list = document.getElementById("drawerMoreList");
+    if (!btn || !list) return;
+    const open = typeof force === "boolean" ? force : btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    list.hidden = !open;
+    if (open && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        [...list.children].forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }],
+            { duration: 240, delay: i * 35, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
+        setTimeout(() => list.lastElementChild && list.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }), 120);
+    }
+}
+(function () {
+    document.querySelectorAll(".drawer-sub[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+    // тема: переключатель из меню переносим в профиль
+    const theme = document.querySelector("#drawer .drawer-theme .theme-seg"), slot = document.getElementById("settingsTheme");
+    if (theme && slot) { slot.appendChild(theme); document.querySelector("#drawer .drawer-theme").remove(); }
+    // при закрытии меню «Другое» сворачивается
+    if (typeof closeMenu === "function") {
+        const _close = closeMenu;
+        closeMenu = function () { _close.apply(this, arguments); toggleDrawerMore(false); };
+    }
+})();
