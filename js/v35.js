@@ -174,6 +174,13 @@
         const t = e.target.closest && e.target.closest(".option, .chip, .tag-pick, .opt");
         if (!t) return;
         buzz(10);
+        // v39.2: большие карточки с рамкой не сжимаем — на iPhone от этого оставались куски серой рамки.
+        // У них подпрыгивает кружок выбора и мягко светится рамка (css/v39.css, .tv-tap)
+        if (t.matches(".option, .chip.opt, .chip.meet-opt")) {
+            t.classList.remove("tv-tap"); void t.offsetWidth; t.classList.add("tv-tap");
+            clearTimeout(t._tapT); t._tapT = setTimeout(() => t.classList.remove("tv-tap"), 700);
+            return;
+        }
         anim(t, [{ transform: "scale(1)" }, { transform: "scale(.97)" }, { transform: "scale(1.012)" }, { transform: "scale(1)" }],
             { duration: 380, easing: "ease-out" });
     }, true);

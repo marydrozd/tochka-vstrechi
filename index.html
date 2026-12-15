@@ -5,8 +5,8 @@
     <!-- v36: скрипты и запросы — только с перечисленных адресов. 'unsafe-inline' нужен из-за onclick в разметке,
          'unsafe-eval' — Яндекс Картам (их шаблоны) -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://telegram.org https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; style-src 'self' 'unsafe-inline' https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; img-src 'self' data: blob: https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net; font-src 'self' data: https://yastatic.net; connect-src 'self' https://api.open-meteo.com https://jhaauzgpykbcxljtkaxh.supabase.co wss://jhaauzgpykbcxljtkaxh.supabase.co https://yandex.ru https://*.yandex.ru https://*.yandex.net https://yastatic.net https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://maps.mail.ru https://routing.openstreetmap.de; frame-src https://yandex.ru https://*.yandex.ru https://telegram.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-    <meta name="tv-version" content="v39.1">
-    <!-- TV_VERSION = 'v39.1' (по этой строке старые копии сайта понимают, что вышло обновление) -->
+    <meta name="tv-version" content="v39.2">
+    <!-- TV_VERSION = 'v39.2' (по этой строке старые копии сайта понимают, что вышло обновление) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
     /* v35: тема до отрисовки — «как на телефоне», если человек не выбрал сам */
@@ -61,14 +61,14 @@
 
     <title>Точка встречи</title>
 
-    <link rel="stylesheet" href="css/app.css?v=39.1">
-    <link rel="stylesheet" href="css/v34.css?v=39.1">
-    <link rel="stylesheet" href="css/v35-dark.css?v=39.1">
-    <link rel="stylesheet" href="css/v37.css?v=39.1">
-    <link rel="stylesheet" href="css/weather.css?v=39.1">
-    <link rel="stylesheet" href="css/achieve.css?v=39.1">
-    <link rel="stylesheet" href="css/tutor.css?v=39.1">
-    <link rel="stylesheet" href="css/v39.css?v=39.1">
+    <link rel="stylesheet" href="css/app.css?v=39.2">
+    <link rel="stylesheet" href="css/v34.css?v=39.2">
+    <link rel="stylesheet" href="css/v35-dark.css?v=39.2">
+    <link rel="stylesheet" href="css/v37.css?v=39.2">
+    <link rel="stylesheet" href="css/weather.css?v=39.2">
+    <link rel="stylesheet" href="css/achieve.css?v=39.2">
+    <link rel="stylesheet" href="css/tutor.css?v=39.2">
+    <link rel="stylesheet" href="css/v39.css?v=39.2">
     <!-- v37: соединения с базой и библиотекой открываем сразу, библиотеку качаем параллельно со стилями -->
     <link rel="preconnect" href="https://jhaauzgpykbcxljtkaxh.supabase.co" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -134,18 +134,20 @@
     <button class="drawer-more" id="drawerMore" type="button" aria-expanded="false" aria-controls="drawerMoreList" onclick="toggleDrawerMore()">
         <span>Другое</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <div class="drawer-more-list" id="drawerMoreList" hidden>
-        <button class="drawer-sub" onclick="openTutor()">Как пользоваться</button>
-        <button class="drawer-sub" data-go="about">О проекте</button>
-        <button class="drawer-sub" data-go="business">Для бизнеса</button>
-        <button class="drawer-sub" data-go="download">Скачать приложение</button>
-        <button class="drawer-sub" onclick="openLegal('privacy')">Персональные данные</button>
+    <div class="drawer-more-list" id="drawerMoreList" inert>
+        <div class="drawer-more-inner">
+            <button class="drawer-sub" onclick="openTutor()">Как пользоваться</button>
+            <button class="drawer-sub" data-go="about">О проекте</button>
+            <button class="drawer-sub" data-go="business">Для бизнеса</button>
+            <button class="drawer-sub" data-go="download">Скачать приложение</button>
+            <button class="drawer-sub" onclick="openLegal('privacy')">Персональные данные</button>
+        </div>
     </div>
 
     <div class="drawer-sep"></div>
     <button class="drawer-item logout" onclick="logout()"><span class="ic">↩</span>Выйти</button>
 
-    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 15 дек · v39.1</span></div>
+    <div class="drawer-foot"><div class="drawer-clock">Москва <b id="clock2">--:--</b></div>Скоро здесь появится больше 💜<br><span style="opacity:.55;font-size:12px">версия 15 дек · v39.2</span></div>
 </aside>
 
 
@@ -2400,23 +2402,23 @@
     </div>
 </div>
 
-<script src="config.js?v=39.1"></script>
+<script src="config.js?v=39.2"></script>
 
-<script src="js/core.js?v=39.1"></script>
-<script src="js/weather.js?v=39.1"></script>
-<script src="js/engine-demo.js?v=39.1"></script>
-<script src="js/engine-supabase.js?v=39.1"></script>
-<script src="js/auth.js?v=39.1"></script>
-<script src="js/profile.js?v=39.1"></script>
-<script src="js/walk-setup.js?v=39.1"></script>
-<script src="js/places.js?v=39.1"></script>
-<script src="js/route.js?v=39.1"></script>
-<script src="js/nav.js?v=39.1"></script>
-<script src="js/walks.js?v=39.1"></script>
-<script src="js/meet.js?v=39.1"></script>
-<script src="js/invites.js?v=39.1"></script>
-<script src="js/my-places.js?v=39.1"></script>
-<script src="js/init.js?v=39.1"></script>
+<script src="js/core.js?v=39.2"></script>
+<script src="js/weather.js?v=39.2"></script>
+<script src="js/engine-demo.js?v=39.2"></script>
+<script src="js/engine-supabase.js?v=39.2"></script>
+<script src="js/auth.js?v=39.2"></script>
+<script src="js/profile.js?v=39.2"></script>
+<script src="js/walk-setup.js?v=39.2"></script>
+<script src="js/places.js?v=39.2"></script>
+<script src="js/route.js?v=39.2"></script>
+<script src="js/nav.js?v=39.2"></script>
+<script src="js/walks.js?v=39.2"></script>
+<script src="js/meet.js?v=39.2"></script>
+<script src="js/invites.js?v=39.2"></script>
+<script src="js/my-places.js?v=39.2"></script>
+<script src="js/init.js?v=39.2"></script>
 
 <!-- v30.3: подсказка для айфона «Добавь на экран Домой» -->
 <div class="a2hs" id="a2hs" role="dialog" aria-label="Добавить на экран Домой">
@@ -2427,12 +2429,12 @@
     </div>
     <button class="a2hs-close" id="a2hsClose" type="button" aria-label="Закрыть">×</button>
 </div>
-<script src="js/a2hs.js?v=39.1"></script>
+<script src="js/a2hs.js?v=39.2"></script>
 
-<script src="js/v35.js?v=39.1"></script>
-<script src="js/v37.js?v=39.1"></script>
-<script src="js/achieve.js?v=39.1"></script>
-<script src="js/tutor.js?v=39.1"></script>
-<script src="js/v39.js?v=39.1"></script>
+<script src="js/v35.js?v=39.2"></script>
+<script src="js/v37.js?v=39.2"></script>
+<script src="js/achieve.js?v=39.2"></script>
+<script src="js/tutor.js?v=39.2"></script>
+<script src="js/v39.js?v=39.2"></script>
 </body>
 </html>

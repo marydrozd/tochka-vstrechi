@@ -9,10 +9,12 @@
 .btn-secondary .tv-ripple { background: rgba(106, 53, 210, .18); }
 @keyframes tvRipple { to { transform: scale(1); opacity: 0; } }
 
-/* варианты ответов «подпрыгивают» при нажатии (это делает v35.js).
-   На iPhone после такого прыжка у карточки оставались куски старой серой рамки
-   (Safari перерисовывал не всю карточку). Отдельный слой для каждой карточки это лечит. */
-.option, .chip, .tag-pick { will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+/* v39.2: у карточек-ответов подпрыгивает кружок выбора и мягко светится рамка (сама карточка не сжимается) */
+.option.tv-tap, .chip.opt.tv-tap, .chip.meet-opt.tv-tap { animation: tvGlow .6s ease-out; }
+.chip.opt.tv-tap::after { animation: tvDot .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes tvGlow { 0% { box-shadow: 0 0 0 0 rgba(106, 53, 210, .35); } 100% { box-shadow: 0 0 0 10px rgba(106, 53, 210, 0); } }
+@keyframes tvDot { 0% { transform: scale(.6); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .option.tv-tap, .chip.opt.tv-tap, .chip.meet-opt.tv-tap, .chip.opt.tv-tap::after { animation: none; } }
 
 /* остановки маршрута появляются по очереди, номера «выпрыгивают» */
 .route-stops li { animation: tvStopIn .42s cubic-bezier(.2, .8, .3, 1) both; }
@@ -70,8 +72,23 @@ input, textarea, select { transition: border-color .2s ease, box-shadow .2s ease
 .drawer-more:hover { background: var(--lilac); color: var(--purple); }
 .drawer-more svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .drawer-more[aria-expanded="true"] svg { transform: rotate(180deg); }
-.drawer-more-list { display: grid; gap: 2px; padding: 0 0 6px 14px; margin-left: 14px; border-left: 2px solid var(--border); }
-.drawer-more-list[hidden] { display: none; }
+.drawer-more-list {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    margin-left: 14px; border-left: 2px solid var(--border);
+    transition: grid-template-rows .5s cubic-bezier(.3, .7, .2, 1), opacity .4s ease;
+}
+.drawer-more-list.open { grid-template-rows: 1fr; opacity: 1; }
+.drawer-more-inner { overflow: hidden; min-height: 0; display: grid; gap: 2px; padding-left: 14px; }
+.drawer-more-list .drawer-sub { opacity: 0; transform: translateY(-8px); transition: opacity .25s ease, transform .3s ease; }
+.drawer-more-list.open .drawer-sub { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s cubic-bezier(.2, .8, .3, 1); }
+.drawer-more-list.open .drawer-sub:nth-child(1) { transition-delay: .06s; }
+.drawer-more-list.open .drawer-sub:nth-child(2) { transition-delay: .12s; }
+.drawer-more-list.open .drawer-sub:nth-child(3) { transition-delay: .18s; }
+.drawer-more-list.open .drawer-sub:nth-child(4) { transition-delay: .24s; }
+.drawer-more-list.open .drawer-sub:nth-child(5) { transition-delay: .3s; }
+.drawer-more-list.open .drawer-sub:last-child { margin-bottom: 6px; }
+.drawer-more svg { transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .drawer-more-list, .drawer-more-list .drawer-sub, .drawer-more svg { transition: none !important; } }
 .drawer-sub {
     text-align: left; padding: 10px 12px; border: 0; border-radius: 12px; background: none;
     font: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer;

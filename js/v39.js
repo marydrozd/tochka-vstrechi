@@ -66,13 +66,11 @@ function toggleDrawerMore(force) {
     const btn = document.getElementById("drawerMore"), list = document.getElementById("drawerMoreList");
     if (!btn || !list) return;
     const open = typeof force === "boolean" ? force : btn.getAttribute("aria-expanded") !== "true";
+    if (open === (btn.getAttribute("aria-expanded") === "true")) return;
     btn.setAttribute("aria-expanded", String(open));
-    list.hidden = !open;
-    if (open && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        [...list.children].forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }],
-            { duration: 240, delay: i * 35, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
-        setTimeout(() => list.lastElementChild && list.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }), 120);
-    }
+    list.classList.toggle("open", open);        // плавно раскрывается и сворачивается через CSS
+    list.inert = !open;
+    if (open) setTimeout(() => { const last = list.querySelector(".drawer-sub:last-child"); if (last) last.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 380);
 }
 (function () {
     document.querySelectorAll(".drawer-sub[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
