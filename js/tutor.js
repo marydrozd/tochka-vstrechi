@@ -91,7 +91,7 @@ function openTutor(auto) {
     box.querySelector(".tut-next").onclick = () => {
         if (tutI < TUT.length - 1) return show(tutI + 1);
         close();
-        if (typeof currentUser !== "undefined" && currentUser) go("walkBuilder"); else go("authChoice");
+        if (typeof currentUser !== "undefined" && currentUser) startBuilder(); else go("authChoice");   // v39.3: как кнопка на главной — с новым черновиком прогулки
     };
     box.querySelectorAll(".tut-dot").forEach(d => d.onclick = () => show(+d.dataset.i));
     box.addEventListener("click", e => { if (e.target === box) close(); });
